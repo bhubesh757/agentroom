@@ -103,7 +103,7 @@ Needs Go 1.27, Rust (cargo), Node 22, Python 3.12, and Postgres 16+ with pgvecto
    Pick provider `ollama` and a model you've pulled (for example `qwen3.5:9b`), or `mock` to try it
    without a model. Then use **Assign a task** and watch the **Virtual Office**. To let agents use the example MCP tool, set `AGENTROOM_ALLOW_MCP_STDIO=1` before `serve` and register `services/mcp/notes_server.py` under **MCP Tools** (see services/mcp/README.md).
    - On nova, reach it from the Mac with an SSH tunnel instead of opening ports:
-     `ssh -L 8400:127.0.0.1:8400 -L 8401:127.0.0.1:8401 bhubesh@192.168.31.6`
+     `ssh -L 8400:127.0.0.1:8400 -L 8401:127.0.0.1:8401 <user>@<server-address>`
 8. Check health any time:
    ```sh
    curl -s 127.0.0.1:8400/healthz; curl -s 127.0.0.1:8402/healthz; curl -s 127.0.0.1:8401/healthz
