@@ -1,0 +1,206 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $fullname := include "agentroom.fullname" . -}}
+{{- $np := .Values.networkPolicy -}}
+# 1) default deny: every pod of this release, ingress and egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-default-deny
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/name: {{ include "agentroom.name" . }}
+  policyTypes: [Ingress, Egress]
+---
+# 2) DNS for the pods that resolve Service names (core, gateway)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-allow-dns
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app.kubernetes.io/instance, operator: In, values: [{{ .Release.Name | quote }}]}
+      - {key: app.kubernetes.io/component, operator: In, values: [core, gateway]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+---
+# 3) core: in from the ingress controller (+ Prometheus); out to postgres, gateway, relay only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-core
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.ingressNamespace }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.monitoringNamespace }}
+        {{- if .Values.web.enabled }}
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "web") | nindent 14 }}
+        {{- end }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.core.port }}}
+  egress:
+    {{- if .Values.postgres.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "postgres") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 5432}
+    {{- end }}
+    {{- if and .Values.postgres.external.enabled .Values.postgres.external.cidrs }}
+    - to:
+        {{- range .Values.postgres.external.cidrs }}
+        - ipBlock: {cidr: {{ . }}}
+        {{- end }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.postgres.external.port }}}
+    {{- end }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "gateway") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.gateway.port }}}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "relay") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.relay.port }}}
+    {{- with $np.coreExtraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+# 4) gateway: in from core (+ Prometheus); the ONLY pod with egress outside the cluster
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-gateway
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "gateway") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 14 }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.monitoringNamespace }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.gateway.port }}}
+  egress:
+    - to:
+        {{- range $np.gatewayEgress.cidrs }}
+        - ipBlock: {cidr: {{ . }}}
+        {{- end }}
+        # in-cluster Ollama (any namespace)
+        - namespaceSelector: {}
+      {{- with $np.gatewayEgress.ports }}
+      ports:
+        {{- range . }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+      {{- end }}
+---
+# 5) relay: in from core (publish) and the ingress controller (browser WebSockets); no egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-relay
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "relay") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 14 }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.ingressNamespace }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.monitoringNamespace }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.relay.port }}}
+{{- if .Values.postgres.enabled }}
+---
+# 6) postgres: in from core only; no egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-postgres
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "postgres") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 5432}
+{{- end }}
+{{- if .Values.web.enabled }}
+---
+# 7) web: in from the ingress controller only; no egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "netpol") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.ingressNamespace }}
+      ports:
+        - {protocol: TCP, port: {{ .Values.web.port }}}
+{{- end }}
+{{- end }}

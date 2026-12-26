@@ -1,0 +1,162 @@
+# AgentRoom Helm values. Defaults fit a single-node kind/k3s on an 8 GB laptop.
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+# Default tag for all images when a component sets no tag (falls back to Chart.appVersion).
+imageTag: ""
+imagePullPolicy: IfNotPresent
+
+# --- secrets --------------------------------------------------------------------
+# Either point at an existing Secret (recommended: create it with kubectl or Terraform),
+# or fill the values below (they are required when existingSecret is empty).
+# Keys used in the Secret: gateway-secret, relay-publish-secret, relay-jwt-secret,
+# secret-key, postgres-password, and database-url (only for an external Postgres).
+secrets:
+  existingSecret: ""
+  gatewaySecret: ""
+  relayPublishSecret: ""
+  relayJwtSecret: ""
+  secretKey: ""
+  postgresPassword: ""
+
+# --- core: FastAPI control plane + agent runtime + serves the web export at /app --
+core:
+  image:
+    repository: agentroom-core
+    tag: ""
+  # v1 runtime keeps agent loops in-process: keep 1 replica until runs are leased in Postgres.
+  replicas: 1
+  port: 8400
+  runInitDb: true          # initContainer: python -m agentroom init-db (idempotent)
+  # what browsers use to open the WebSocket; with the Ingress enabled use wss://<host>/ws
+  relayPublicUrl: "ws://127.0.0.1:8401"
+  extraEnv: []
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 768Mi}
+  workspace:
+    # agent workspaces + outbox. emptyDir by default (lost on restart).
+    persistence:
+      enabled: false
+      size: 2Gi
+      storageClass: ""
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+
+# --- gateway: Go LLM gateway (prices, cost caps, metering, embeddings) ---------
+gateway:
+  image:
+    repository: agentroom-gateway
+    tag: ""
+  # The cost ledger is per-process in v1: more than 1 replica would multiply every cap.
+  replicas: 1
+  port: 8402
+  ollamaUrl: "http://ollama.ollama.svc.cluster.local:11434"
+  extraEnv: []
+  resources:
+    requests: {cpu: 50m, memory: 32Mi}
+    limits: {cpu: 500m, memory: 128Mi}
+  ledger:
+    persistence:
+      enabled: false
+      size: 100Mi
+      storageClass: ""
+
+# --- relay: Rust WebSocket fan-out ------------------------------------------------
+relay:
+  image:
+    repository: agentroom-relay
+    tag: ""
+  # Ring buffer is in-process and core publishes to one Service: keep 1 replica in v1.
+  replicas: 1
+  port: 8401
+  logLevel: info
+  extraEnv: []
+  resources:
+    requests: {cpu: 50m, memory: 32Mi}
+    limits: {cpu: 500m, memory: 128Mi}
+
+# --- web: optional standalone nginx serving the static export -------------------
+web:
+  enabled: false
+  image:
+    repository: agentroom-web
+    tag: ""
+  replicas: 1
+  port: 3000
+  resources:
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {cpu: 200m, memory: 64Mi}
+
+# --- postgres: in-cluster Postgres 17 + pgvector, or an external managed one ----
+postgres:
+  enabled: true
+  image:
+    repository: pgvector/pgvector
+    tag: pg17
+  database: agentroom
+  user: agentroom
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+  persistence:
+    size: 5Gi
+    storageClass: ""
+  # Use a managed Postgres (needs the pgvector extension available) instead:
+  # set postgres.enabled=false, external.enabled=true and put the full SQLAlchemy URL
+  # (postgresql+psycopg://user:pass@host:5432/db?sslmode=require) in the Secret key
+  # database-url, via secrets.existingSecret or external.databaseUrl.
+  external:
+    enabled: false
+    databaseUrl: ""
+    # CIDRs the core pods may reach on 5432 when NetworkPolicy is on
+    cidrs: []
+    port: 5432
+
+# --- network policy -------------------------------------------------------------
+networkPolicy:
+  enabled: true
+  # namespace of the ingress controller (traffic to core/relay/web is allowed only from it)
+  ingressNamespace: ingress-nginx
+  # namespace of Prometheus (allowed to scrape /metrics)
+  monitoringNamespace: monitoring
+  # ONLY the gateway gets egress beyond the cluster (LLM providers / Ollama)
+  gatewayEgress:
+    cidrs: ["0.0.0.0/0"]
+    ports: [11434, 443, 80]
+  # extra egress for core (e.g. connector APIs). Empty = none.
+  coreExtraEgress: []
+
+# --- ingress (off by default; nothing is exposed) --------------------------------
+ingress:
+  enabled: false
+  className: nginx
+  host: agentroom.local
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  tls: []
+  #  - secretName: agentroom-tls
+  #    hosts: [agentroom.local]
+
+# --- Prometheus Operator ServiceMonitor (off by default) -------------------------
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  labels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]

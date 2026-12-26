@@ -1,0 +1,45 @@
+# promtool test rules deploy/observability/alerts_test.yml
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'agentroom_core_approvals_pending'
+        values: '12x30'
+      - series: 'agentroom_relay_connections'
+        values: '0x30'
+      - series: 'agentroom_core_agents{status="thinking"}'
+        values: '2x30'
+      - series: 'agentroom_core_relay_publish_failures_total'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: AgentRoomApprovalsPiling
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core}
+            exp_annotations:
+              summary: "More than 10 approvals pending for 15m"
+              description: "Agents are blocked waiting for a human. Open the console's Approvals page."
+      - eval_time: 20m
+        alertname: AgentRoomRelayNoConnectionsWhileAgentsActive
+        exp_alerts:
+          - exp_labels: {severity: warning, service: relay}
+            exp_annotations:
+              summary: "Relay has 0 WebSocket connections while agents are active"
+              description: "Browsers cannot see live events. Check relay health and RELAY_JWT_SECRET on core and relay."
+      - eval_time: 20m
+        alertname: AgentRoomCoreRelayPublishFailures
+        exp_alerts:
+          - exp_labels: {severity: warning, service: core}
+            exp_annotations:
+              summary: "Core cannot publish events to the relay"
+              description: "core -> relay POST /internal/publish is failing (bad RELAY_PUBLISH_SECRET or relay down). Office view falls back to polling."
+  - interval: 1m
+    input_series:
+      - series: 'agentroom_core_approvals_pending'
+        values: '3x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: AgentRoomApprovalsPiling
+        exp_alerts: []

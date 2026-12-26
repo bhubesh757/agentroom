@@ -1,0 +1,180 @@
+# AgentRoom v1 — local stack.
+# Every published port is bound to 127.0.0.1 only (nothing reachable from the LAN or internet).
+#
+#   cp .env.example .env            # at the agentroom root, then edit the change-me values
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+#   docker compose --env-file .env -f deploy/docker-compose.yml --profile observability up -d
+#
+# Profiles: (none) = postgres + core + gateway + relay
+#           observability = + prometheus + grafana
+#           web = + standalone nginx web on 127.0.0.1:3000 (optional; core already serves /app)
+#           ollama = + an Ollama container on the compose network only (no published port);
+#                    set OLLAMA_URL=http://ollama:11434 in .env to use it (Linux hosts, see README)
+name: agentroom
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  postgres:
+    <<: *hardening
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: agentroom
+      POSTGRES_USER: agentroom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    # the postgres entrypoint needs these to chown/drop to the postgres user
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentroom -d agentroom"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  gateway:
+    <<: *hardening
+    image: agentroom-gateway:${AGENTROOM_TAG:-dev}
+    build:
+      context: ../services/gateway
+    environment:
+      GATEWAY_ADDR: 0.0.0.0:8402
+      GATEWAY_SECRET: ${GATEWAY_SECRET:?set GATEWAY_SECRET in .env}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      GATEWAY_LEDGER_PATH: /data/ledger.json
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ledger:/data
+    ports:
+      - "127.0.0.1:8402:8402"
+    read_only: true
+
+  relay:
+    <<: *hardening
+    image: agentroom-relay:${AGENTROOM_TAG:-dev}
+    build:
+      context: ../services/relay
+    environment:
+      RELAY_ADDR: 0.0.0.0:8401
+      RELAY_PUBLISH_SECRET: ${RELAY_PUBLISH_SECRET:?set RELAY_PUBLISH_SECRET in .env}
+      RELAY_JWT_SECRET: ${RELAY_JWT_SECRET:?set RELAY_JWT_SECRET in .env}
+      RUST_LOG: ${RELAY_LOG:-info}
+    ports:
+      - "127.0.0.1:8401:8401"
+    read_only: true
+
+  core:
+    <<: *hardening
+    image: agentroom-core:${AGENTROOM_TAG:-dev}
+    build:
+      context: ../services/core
+      additional_contexts:
+        web: ../web
+    # create tables + the vector extension (idempotent), then serve
+    command: ["sh", "-c", "python -m agentroom init-db && exec python -m agentroom serve"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8400"
+      DATABASE_URL: postgresql+psycopg://agentroom:${POSTGRES_PASSWORD}@postgres:5432/agentroom
+      AGENTROOM_SECRET_KEY: ${AGENTROOM_SECRET_KEY:?set AGENTROOM_SECRET_KEY in .env}
+      GATEWAY_URL: http://gateway:8402
+      GATEWAY_SECRET: ${GATEWAY_SECRET}
+      RELAY_URL: http://relay:8401
+      RELAY_PUBLISH_SECRET: ${RELAY_PUBLISH_SECRET}
+      RELAY_JWT_SECRET: ${RELAY_JWT_SECRET}
+      # what the browser uses for the WebSocket (published on loopback below)
+      RELAY_PUBLIC_URL: ${RELAY_PUBLIC_URL:-ws://127.0.0.1:8401}
+      WEB_DIST: /srv/web
+      WORKSPACE_ROOT: /data/workspaces
+    volumes:
+      - coredata:/data
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+      relay:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8400:8400"
+
+  web:
+    <<: *hardening
+    profiles: ["web"]
+    image: agentroom-web:${AGENTROOM_TAG:-dev}
+    build:
+      context: ../web
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama:/root/.ollama
+    # no ports: only the gateway talks to it, over the compose network
+
+  prometheus:
+    <<: *hardening
+    profiles: ["observability"]
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.listen-address=0.0.0.0:9090
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on: [core, gateway, relay]
+
+  grafana:
+    <<: *hardening
+    profiles: ["observability"]
+    image: grafana/grafana-oss:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_SERVER_HTTP_PORT: "3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:
+  ledger:
+  coredata:
+  promdata:
+  grafanadata:
+  ollama:

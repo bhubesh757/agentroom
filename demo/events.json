@@ -1,0 +1,2018 @@
+[
+  {
+    "id": 1,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.763Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.hired",
+    "data": {
+      "name": "Priya",
+      "role": "Coder",
+      "avatar": "dev-1",
+      "floor": "Engineering",
+      "desk": 1,
+      "llm": {
+        "provider": "mock",
+        "model": "mock-1"
+      }
+    }
+  },
+  {
+    "id": 2,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.772Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.hired",
+    "data": {
+      "name": "Arjun",
+      "role": "Tester",
+      "avatar": "dev-2",
+      "floor": "Engineering",
+      "desk": 2,
+      "llm": {
+        "provider": "mock",
+        "model": "mock-1"
+      }
+    }
+  },
+  {
+    "id": 3,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.779Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.hired",
+    "data": {
+      "name": "Meera",
+      "role": "Writer",
+      "avatar": "writer-1",
+      "floor": "Business",
+      "desk": 1,
+      "llm": {
+        "provider": "mock",
+        "model": "mock-1"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.803Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.updated",
+    "data": {
+      "fields": [
+        "connectors"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.810Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "agent.hired",
+    "data": {
+      "name": "Kabir",
+      "role": "Analyst",
+      "avatar": "analyst-1",
+      "floor": "Business",
+      "desk": 2,
+      "llm": {
+        "provider": "mock",
+        "model": "mock-1"
+      }
+    }
+  },
+  {
+    "id": 6,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.839Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.hired",
+    "data": {
+      "name": "Ishaan",
+      "role": "Researcher",
+      "avatar": "analyst-2",
+      "floor": "AI Lab",
+      "desk": 1,
+      "llm": {
+        "provider": "mock",
+        "model": "mock-1"
+      }
+    }
+  },
+  {
+    "id": 7,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.846Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "task.created",
+    "data": {
+      "task_id": "t_7e9609641050",
+      "title": "Build hello.py with an add function",
+      "assignees": [
+        "ag_f06a9bc964a1",
+        "ag_04f00a7ed467"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.853Z",
+    "agent_id": null,
+    "type": "meeting.started",
+    "data": {
+      "meeting_id": "mt_9c1cb590a95a",
+      "topic": "Kickoff: Build hello.py with an add function",
+      "attendees": [
+        "ag_f06a9bc964a1",
+        "ag_04f00a7ed467"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.855Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "in_meeting",
+      "reason": "meeting mt_9c1cb590a95a"
+    }
+  },
+  {
+    "id": 10,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.858Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "in_meeting",
+      "reason": "meeting mt_9c1cb590a95a"
+    }
+  },
+  {
+    "id": 11,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.859Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 59,
+      "tokens_out": 9,
+      "cost_usd": 4.3e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 12,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.859Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "meeting.message",
+    "data": {
+      "meeting_id": "mt_9c1cb590a95a",
+      "text": "I'll take my part and report back."
+    }
+  },
+  {
+    "id": 13,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.861Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 67,
+      "tokens_out": 9,
+      "cost_usd": 4.7e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 14,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.861Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "meeting.message",
+    "data": {
+      "meeting_id": "mt_9c1cb590a95a",
+      "text": "I'll take my part and report back."
+    }
+  },
+  {
+    "id": 15,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.862Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 73,
+      "tokens_out": 38,
+      "cost_usd": 9.35e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 16,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.865Z",
+    "agent_id": null,
+    "type": "meeting.ended",
+    "data": {
+      "meeting_id": "mt_9c1cb590a95a",
+      "summary": "Summary: Meeting 'Kickoff: Build hello.py with an add function'. Priya: I'll take my part and report back. | Arjun: I'll take my part and report back.",
+      "action_items": [
+        {
+          "agent_id": "ag_f06a9bc964a1",
+          "text": "I'll take my part and report back."
+        },
+        {
+          "agent_id": "ag_04f00a7ed467",
+          "text": "I'll take my part and report back."
+        }
+      ],
+      "transcript": [
+        {
+          "agent_id": "ag_f06a9bc964a1",
+          "text": "I'll take my part and report back."
+        },
+        {
+          "agent_id": "ag_04f00a7ed467",
+          "text": "I'll take my part and report back."
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.870Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "in_meeting",
+      "to": "idle",
+      "reason": "meeting mt_9c1cb590a95a ended"
+    }
+  },
+  {
+    "id": 18,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.933Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "in_meeting",
+      "to": "idle",
+      "reason": "meeting mt_9c1cb590a95a ended"
+    }
+  },
+  {
+    "id": 19,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.938Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "task.started",
+    "data": {
+      "task_id": "t_7e9609641050"
+    }
+  },
+  {
+    "id": 20,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.941Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "thinking",
+      "reason": "task t_7e9609641050"
+    }
+  },
+  {
+    "id": 21,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.942Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "On it: Build hello.py with an add function"
+    }
+  },
+  {
+    "id": 22,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.947Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 228,
+      "tokens_out": 29,
+      "cost_usd": 0.0001575,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 23,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.948Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "step 0"
+    }
+  },
+  {
+    "id": 24,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.950Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool write_file"
+    }
+  },
+  {
+    "id": 25,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.952Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.call",
+    "data": {
+      "tool": "write_file",
+      "args_preview": "{\"path\": \"hello.py\", \"content\": \"def add(a, b):\\n    return a + b\\n\"}"
+    }
+  },
+  {
+    "id": 26,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.953Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.result",
+    "data": {
+      "tool": "write_file",
+      "ok": true,
+      "preview": "wrote 32 chars to hello.py"
+    }
+  },
+  {
+    "id": 27,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.955Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_7e9609641050"
+    }
+  },
+  {
+    "id": 28,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.957Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 271,
+      "tokens_out": 17,
+      "cost_usd": 0.000161,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 29,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.958Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "step 1"
+    }
+  },
+  {
+    "id": 30,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.959Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool read_file"
+    }
+  },
+  {
+    "id": 31,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.961Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.call",
+    "data": {
+      "tool": "read_file",
+      "args_preview": "{\"path\": \"hello.py\"}"
+    }
+  },
+  {
+    "id": 32,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.962Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.result",
+    "data": {
+      "tool": "read_file",
+      "ok": true,
+      "preview": "def add(a, b):\n    return a + b\n"
+    }
+  },
+  {
+    "id": 33,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.964Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_7e9609641050"
+    }
+  },
+  {
+    "id": 34,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.965Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 303,
+      "tokens_out": 13,
+      "cost_usd": 0.000171,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 35,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.966Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "step 2"
+    }
+  },
+  {
+    "id": 36,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.969Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool run_tests"
+    }
+  },
+  {
+    "id": 37,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.969Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.call",
+    "data": {
+      "tool": "run_tests",
+      "args_preview": "{}"
+    }
+  },
+  {
+    "id": 38,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.972Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "approval.requested",
+    "data": {
+      "approval_id": "ap_a90cef18f053",
+      "tool": "run_tests",
+      "args_preview": "{}"
+    }
+  },
+  {
+    "id": 39,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.975Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "blocked",
+      "reason": "approval ap_a90cef18f053"
+    }
+  },
+  {
+    "id": 40,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:24.976Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "Waiting for your approval to use run_tests"
+    }
+  },
+  {
+    "id": 41,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.783Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "on_break",
+      "reason": "idle for 2s"
+    }
+  },
+  {
+    "id": 42,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.835Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "on_break",
+      "reason": "idle for 2s"
+    }
+  },
+  {
+    "id": 43,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.844Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "on_break",
+      "reason": "idle for 2s"
+    }
+  },
+  {
+    "id": 44,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.874Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "on_break",
+      "reason": "idle for 2s"
+    }
+  },
+  {
+    "id": 45,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.993Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "approval.decided",
+    "data": {
+      "approval_id": "ap_a90cef18f053",
+      "decision": "approve",
+      "by": "demo@example.com"
+    }
+  },
+  {
+    "id": 46,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:26.997Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "blocked",
+      "to": "acting",
+      "reason": "run_tests approved"
+    }
+  },
+  {
+    "id": 47,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.312Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "tool.result",
+    "data": {
+      "tool": "run_tests",
+      "ok": true,
+      "preview": "exit 5\nno tests ran in 0.00s"
+    }
+  },
+  {
+    "id": 48,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.317Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_7e9609641050"
+    }
+  },
+  {
+    "id": 49,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.318Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 330,
+      "tokens_out": 19,
+      "cost_usd": 0.0001935,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 50,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.319Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "done"
+    }
+  },
+  {
+    "id": 51,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.321Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "task.done",
+    "data": {
+      "task_id": "t_7e9609641050",
+      "result": "Finished: used write_file, read_file, run_tests"
+    }
+  },
+  {
+    "id": 52,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.323Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "speech",
+    "data": {
+      "text": "Finished: used write_file, read_file, run_tests"
+    }
+  },
+  {
+    "id": 53,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.325Z",
+    "agent_id": "ag_f06a9bc964a1",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "idle",
+      "reason": "task t_7e9609641050 finished"
+    }
+  },
+  {
+    "id": 54,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.335Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "task.created",
+    "data": {
+      "task_id": "t_875713e70fd5",
+      "title": "Send the weekly status email",
+      "assignees": [
+        "ag_13eba3e3f709"
+      ]
+    }
+  },
+  {
+    "id": 55,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.338Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "on_break",
+      "to": "idle",
+      "reason": "work arrived"
+    }
+  },
+  {
+    "id": 56,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.341Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "task.started",
+    "data": {
+      "task_id": "t_875713e70fd5"
+    }
+  },
+  {
+    "id": 57,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.342Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "thinking",
+      "reason": "task t_875713e70fd5"
+    }
+  },
+  {
+    "id": 58,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.343Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "On it: Send the weekly status email"
+    }
+  },
+  {
+    "id": 59,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.346Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 102,
+      "tokens_out": 15,
+      "cost_usd": 7.35e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 60,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.347Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "step 0"
+    }
+  },
+  {
+    "id": 61,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.349Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool search"
+    }
+  },
+  {
+    "id": 62,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.350Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "tool.call",
+    "data": {
+      "tool": "search",
+      "args_preview": "{\"query\": \"add\"}"
+    }
+  },
+  {
+    "id": 63,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.351Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "tool.result",
+    "data": {
+      "tool": "search",
+      "ok": true,
+      "preview": "no matches for 'add'"
+    }
+  },
+  {
+    "id": 64,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.353Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_875713e70fd5"
+    }
+  },
+  {
+    "id": 65,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.354Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 129,
+      "tokens_out": 29,
+      "cost_usd": 0.000108,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 66,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.355Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "step 1"
+    }
+  },
+  {
+    "id": 67,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.357Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool send_email"
+    }
+  },
+  {
+    "id": 68,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.357Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "tool.call",
+    "data": {
+      "tool": "send_email",
+      "args_preview": "{\"to\": \"team@example.com\", \"subject\": \"Status\", \"body\": \"Task finished.\"}"
+    }
+  },
+  {
+    "id": 69,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.359Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "approval.requested",
+    "data": {
+      "approval_id": "ap_19f56a12e1ba",
+      "tool": "send_email",
+      "args_preview": "{\"to\": \"team@example.com\", \"subject\": \"Status\", \"body\": \"Task finished.\"}"
+    }
+  },
+  {
+    "id": 70,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.360Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "blocked",
+      "reason": "approval ap_19f56a12e1ba"
+    }
+  },
+  {
+    "id": 71,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:27.361Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "Waiting for your approval to use send_email"
+    }
+  },
+  {
+    "id": 72,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.340Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "agent.state",
+    "data": {
+      "from": "on_break",
+      "to": "idle",
+      "reason": "break over"
+    }
+  },
+  {
+    "id": 73,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.347Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "on_break",
+      "to": "idle",
+      "reason": "break over"
+    }
+  },
+  {
+    "id": 74,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.372Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "approval.decided",
+    "data": {
+      "approval_id": "ap_19f56a12e1ba",
+      "decision": "deny",
+      "by": "demo@example.com"
+    }
+  },
+  {
+    "id": 75,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.374Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "tool.result",
+    "data": {
+      "tool": "send_email",
+      "ok": false,
+      "preview": "denied by user: do not retry this tool; finish without it"
+    }
+  },
+  {
+    "id": 76,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.377Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "blocked",
+      "to": "thinking",
+      "reason": "task t_875713e70fd5"
+    }
+  },
+  {
+    "id": 77,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.378Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 180,
+      "tokens_out": 16,
+      "cost_usd": 0.000114,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 78,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.380Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "done"
+    }
+  },
+  {
+    "id": 79,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.382Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "task.done",
+    "data": {
+      "task_id": "t_875713e70fd5",
+      "result": "Finished: used search, send_email"
+    }
+  },
+  {
+    "id": 80,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.383Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "speech",
+    "data": {
+      "text": "Finished: used search, send_email"
+    }
+  },
+  {
+    "id": 81,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.386Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "idle",
+      "reason": "task t_875713e70fd5 finished"
+    }
+  },
+  {
+    "id": 82,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.391Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "on_break",
+      "to": "idle",
+      "reason": "break over"
+    }
+  },
+  {
+    "id": 83,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.399Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "task.created",
+    "data": {
+      "task_id": "t_fbd8293c2902",
+      "title": "Analyse this month's usage",
+      "assignees": [
+        "ag_ded96808f715"
+      ]
+    }
+  },
+  {
+    "id": 84,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.404Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "task.started",
+    "data": {
+      "task_id": "t_fbd8293c2902"
+    }
+  },
+  {
+    "id": 85,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.406Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "thinking",
+      "reason": "task t_fbd8293c2902"
+    }
+  },
+  {
+    "id": 86,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.407Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "speech",
+    "data": {
+      "text": "On it: Analyse this month's usage"
+    }
+  },
+  {
+    "id": 87,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.410Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "llm.refused",
+    "data": {
+      "reason": "cost_cap",
+      "detail": "spent $0.000000 of $0.000010 today; this call would cost about $0.000817"
+    }
+  },
+  {
+    "id": 88,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.413Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "task.failed",
+    "data": {
+      "task_id": "t_fbd8293c2902",
+      "error": "daily cost cap reached: spent $0.000000 of $0.000010 today; this call would cost about $0.000817"
+    }
+  },
+  {
+    "id": 89,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.414Z",
+    "agent_id": "ag_ded96808f715",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "idle",
+      "reason": "task t_fbd8293c2902 finished"
+    }
+  },
+  {
+    "id": 90,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.427Z",
+    "agent_id": null,
+    "type": "meeting.started",
+    "data": {
+      "meeting_id": "mt_810b3090743e",
+      "topic": "Plan the research spike",
+      "attendees": [
+        "ag_a066cbd696b3",
+        "ag_04f00a7ed467"
+      ]
+    }
+  },
+  {
+    "id": 91,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.429Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "in_meeting",
+      "reason": "meeting mt_810b3090743e"
+    }
+  },
+  {
+    "id": 92,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.431Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "in_meeting",
+      "reason": "meeting mt_810b3090743e"
+    }
+  },
+  {
+    "id": 93,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.432Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 56,
+      "tokens_out": 9,
+      "cost_usd": 4.15e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 94,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.433Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "meeting.message",
+    "data": {
+      "meeting_id": "mt_810b3090743e",
+      "text": "I'll take my part and report back."
+    }
+  },
+  {
+    "id": 95,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.434Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 62,
+      "tokens_out": 9,
+      "cost_usd": 4.45e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 96,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.435Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "meeting.message",
+    "data": {
+      "meeting_id": "mt_810b3090743e",
+      "text": "I'll take my part and report back."
+    }
+  },
+  {
+    "id": 97,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.436Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 70,
+      "tokens_out": 33,
+      "cost_usd": 8.45e-05,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 98,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.438Z",
+    "agent_id": null,
+    "type": "meeting.ended",
+    "data": {
+      "meeting_id": "mt_810b3090743e",
+      "summary": "Summary: Meeting 'Plan the research spike'. Ishaan: I'll take my part and report back. | Arjun: I'll take my part and report back.",
+      "action_items": [
+        {
+          "agent_id": "ag_a066cbd696b3",
+          "text": "I'll take my part and report back."
+        },
+        {
+          "agent_id": "ag_04f00a7ed467",
+          "text": "I'll take my part and report back."
+        }
+      ],
+      "transcript": [
+        {
+          "agent_id": "ag_a066cbd696b3",
+          "text": "I'll take my part and report back."
+        },
+        {
+          "agent_id": "ag_04f00a7ed467",
+          "text": "I'll take my part and report back."
+        }
+      ]
+    }
+  },
+  {
+    "id": 99,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.441Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "task.created",
+    "data": {
+      "task_id": "t_7429a93ed8bf",
+      "title": "Plan the research spike: I'll take my part and report back.",
+      "assignees": [
+        "ag_a066cbd696b3"
+      ]
+    }
+  },
+  {
+    "id": 100,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.443Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "task.created",
+    "data": {
+      "task_id": "t_e3b76ff874c0",
+      "title": "Plan the research spike: I'll take my part and report back.",
+      "assignees": [
+        "ag_04f00a7ed467"
+      ]
+    }
+  },
+  {
+    "id": 101,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.445Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "in_meeting",
+      "to": "idle",
+      "reason": "meeting mt_810b3090743e ended"
+    }
+  },
+  {
+    "id": 102,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.448Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "in_meeting",
+      "to": "idle",
+      "reason": "meeting mt_810b3090743e ended"
+    }
+  },
+  {
+    "id": 103,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.450Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "task.started",
+    "data": {
+      "task_id": "t_7429a93ed8bf"
+    }
+  },
+  {
+    "id": 104,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.452Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "thinking",
+      "reason": "task t_7429a93ed8bf"
+    }
+  },
+  {
+    "id": 105,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.453Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "speech",
+    "data": {
+      "text": "On it: Plan the research spike: I'll take my part and report back."
+    }
+  },
+  {
+    "id": 106,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.456Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 191,
+      "tokens_out": 13,
+      "cost_usd": 0.000115,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 107,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.457Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "speech",
+    "data": {
+      "text": "step 0"
+    }
+  },
+  {
+    "id": 108,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.459Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool list_files"
+    }
+  },
+  {
+    "id": 109,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.459Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "tool.call",
+    "data": {
+      "tool": "list_files",
+      "args_preview": "{}"
+    }
+  },
+  {
+    "id": 110,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.460Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "tool.result",
+    "data": {
+      "tool": "list_files",
+      "ok": true,
+      "preview": "(empty workspace)"
+    }
+  },
+  {
+    "id": 111,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.463Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_7429a93ed8bf"
+    }
+  },
+  {
+    "id": 112,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.464Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 216,
+      "tokens_out": 15,
+      "cost_usd": 0.0001305,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 113,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.465Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "speech",
+    "data": {
+      "text": "step 1"
+    }
+  },
+  {
+    "id": 114,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.467Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool search"
+    }
+  },
+  {
+    "id": 115,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.468Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "tool.call",
+    "data": {
+      "tool": "search",
+      "args_preview": "{\"query\": \"add\"}"
+    }
+  },
+  {
+    "id": 116,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.468Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "tool.result",
+    "data": {
+      "tool": "search",
+      "ok": true,
+      "preview": "no matches for 'add'"
+    }
+  },
+  {
+    "id": 117,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.471Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_7429a93ed8bf"
+    }
+  },
+  {
+    "id": 118,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.473Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 243,
+      "tokens_out": 16,
+      "cost_usd": 0.0001455,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 119,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.474Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "speech",
+    "data": {
+      "text": "done"
+    }
+  },
+  {
+    "id": 120,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.476Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "task.done",
+    "data": {
+      "task_id": "t_7429a93ed8bf",
+      "result": "Finished: used list_files, search"
+    }
+  },
+  {
+    "id": 121,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.478Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "speech",
+    "data": {
+      "text": "Finished: used list_files, search"
+    }
+  },
+  {
+    "id": 122,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.481Z",
+    "agent_id": "ag_a066cbd696b3",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "idle",
+      "reason": "task t_7429a93ed8bf finished"
+    }
+  },
+  {
+    "id": 123,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.483Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "task.started",
+    "data": {
+      "task_id": "t_e3b76ff874c0"
+    }
+  },
+  {
+    "id": 124,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.486Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "thinking",
+      "reason": "task t_e3b76ff874c0"
+    }
+  },
+  {
+    "id": 125,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.487Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "On it: Plan the research spike: I'll take my part and report back."
+    }
+  },
+  {
+    "id": 126,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.490Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 247,
+      "tokens_out": 17,
+      "cost_usd": 0.000149,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 127,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.491Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "step 0"
+    }
+  },
+  {
+    "id": 128,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.493Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool read_file"
+    }
+  },
+  {
+    "id": 129,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.494Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.call",
+    "data": {
+      "tool": "read_file",
+      "args_preview": "{\"path\": \"hello.py\"}"
+    }
+  },
+  {
+    "id": 130,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.495Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.result",
+    "data": {
+      "tool": "read_file",
+      "ok": false,
+      "preview": "no such file: hello.py"
+    }
+  },
+  {
+    "id": 131,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.498Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_e3b76ff874c0"
+    }
+  },
+  {
+    "id": 132,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.499Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 277,
+      "tokens_out": 13,
+      "cost_usd": 0.000158,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 133,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.501Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "step 1"
+    }
+  },
+  {
+    "id": 134,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.503Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool run_tests"
+    }
+  },
+  {
+    "id": 135,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.504Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.call",
+    "data": {
+      "tool": "run_tests",
+      "args_preview": "{}"
+    }
+  },
+  {
+    "id": 136,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.812Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.result",
+    "data": {
+      "tool": "run_tests",
+      "ok": true,
+      "preview": "exit 5\nno tests ran in 0.00s"
+    }
+  },
+  {
+    "id": 137,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.815Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_e3b76ff874c0"
+    }
+  },
+  {
+    "id": 138,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.816Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 304,
+      "tokens_out": 13,
+      "cost_usd": 0.0001715,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 139,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.818Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "step 2"
+    }
+  },
+  {
+    "id": 140,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.819Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "acting",
+      "reason": "tool list_files"
+    }
+  },
+  {
+    "id": 141,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.820Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.call",
+    "data": {
+      "tool": "list_files",
+      "args_preview": "{}"
+    }
+  },
+  {
+    "id": 142,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.821Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "tool.result",
+    "data": {
+      "tool": "list_files",
+      "ok": true,
+      "preview": "(empty workspace)"
+    }
+  },
+  {
+    "id": 143,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.823Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "acting",
+      "to": "thinking",
+      "reason": "task t_e3b76ff874c0"
+    }
+  },
+  {
+    "id": 144,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.825Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "llm.call",
+    "data": {
+      "provider": "mock",
+      "model": "mock-1",
+      "tokens_in": 329,
+      "tokens_out": 19,
+      "cost_usd": 0.000193,
+      "latency_ms": 0
+    }
+  },
+  {
+    "id": 145,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.826Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "done"
+    }
+  },
+  {
+    "id": 146,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.827Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "task.done",
+    "data": {
+      "task_id": "t_e3b76ff874c0",
+      "result": "Finished: used read_file, run_tests, list_files"
+    }
+  },
+  {
+    "id": 147,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.829Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "speech",
+    "data": {
+      "text": "Finished: used read_file, run_tests, list_files"
+    }
+  },
+  {
+    "id": 148,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.831Z",
+    "agent_id": "ag_04f00a7ed467",
+    "type": "agent.state",
+    "data": {
+      "from": "thinking",
+      "to": "idle",
+      "reason": "task t_e3b76ff874c0 finished"
+    }
+  },
+  {
+    "id": 149,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.893Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.state",
+    "data": {
+      "from": "idle",
+      "to": "fired",
+      "reason": "demo: role no longer needed"
+    }
+  },
+  {
+    "id": 150,
+    "tenant_id": "org_34958443768a",
+    "office_id": "off_da372f86a5e8",
+    "ts": "2026-12-25T16:44:28.894Z",
+    "agent_id": "ag_13eba3e3f709",
+    "type": "agent.fired",
+    "data": {
+      "reason": "demo: role no longer needed",
+      "revoked_connectors": [
+        "gmail"
+      ]
+    }
+  }
+]

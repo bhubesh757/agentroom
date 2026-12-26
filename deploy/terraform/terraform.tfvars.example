@@ -1,0 +1,10 @@
+# Copy to local.auto.tfvars (git-ignored) or, better, export TF_VAR_* in your shell.
+# Placeholders only. Generate real values with:  openssl rand -hex 32
+kubeconfig_path      = "~/.kube/config"
+kube_context         = "kind-agentroom"
+namespace            = "agentroom"
+gateway_secret       = "change-me"
+relay_publish_secret = "change-me"
+relay_jwt_secret     = "change-me"
+secret_key           = "change-me"
+postgres_password    = "change-me-change-me-16"

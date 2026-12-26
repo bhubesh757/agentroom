@@ -1,0 +1,10 @@
+apiVersion: v2
+name: agentroom
+description: AgentRoom v1 - an office of AI agents (core API/runtime, LLM gateway, realtime relay, Postgres + pgvector)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords: [agents, llm, saas]
+home: https://github.com/
+maintainers:
+  - name: AgentRoom team

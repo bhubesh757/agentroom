@@ -1,0 +1,27 @@
+{{- if .Values.serviceMonitor.enabled }}
+{{- range $component := list "core" "gateway" "relay" }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "agentroom.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" $component) | nindent 4 }}
+    {{- with $.Values.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" $component) | nindent 6 }}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ $.Values.serviceMonitor.interval }}
+      relabelings:
+        - targetLabel: job
+          replacement: agentroom-{{ $component }}
+        - targetLabel: service
+          replacement: {{ $component }}
+{{- end }}
+{{- end }}

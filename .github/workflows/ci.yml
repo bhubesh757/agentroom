@@ -1,0 +1,186 @@
+# AgentRoom CI: test, lint and build everything. Pushes nothing anywhere.
+# Nothing runs until the repo is pushed to GitHub (by Bhubesh, when he chooses).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: core (python)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/core/requirements*.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+      - name: Test
+        run: python -m pytest -q
+
+  gateway:
+    name: gateway (go)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/gateway/go.mod
+          cache: false  # stdlib only, no go.sum
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -race -count=1 ./...
+
+  relay:
+    name: relay (rust)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/relay
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            services/relay/target
+          key: relay-${{ runner.os }}-${{ hashFiles('services/relay/Cargo.lock', 'services/relay/Cargo.toml') }}
+          restore-keys: relay-${{ runner.os }}-
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+
+  web:
+    name: web (next.js)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Static export exists
+        run: test -f out/index.html
+
+  helm:
+    name: helm chart
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Lint
+        run: helm lint deploy/helm/agentroom -f deploy/helm/agentroom/ci/test-values.yaml --strict
+      - name: Template (all features on)
+        run: helm template ar deploy/helm/agentroom -f deploy/helm/agentroom/ci/test-values.yaml > /tmp/all.yaml
+      - name: Template (defaults + existing secret)
+        run: helm template ar deploy/helm/agentroom --set secrets.existingSecret=agentroom-secrets > /tmp/default.yaml
+      - name: Template (external Postgres)
+        run: |
+          helm template ar deploy/helm/agentroom --set secrets.existingSecret=x \
+            --set postgres.enabled=false --set postgres.external.enabled=true > /tmp/external.yaml
+      - name: Schema check (kubeconform)
+        run: |
+          go install github.com/yannh/kubeconform/cmd/kubeconform@v0.6.7
+          ~/go/bin/kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.31.0 /tmp/all.yaml /tmp/default.yaml /tmp/external.yaml
+
+  terraform:
+    name: terraform
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: deploy/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  compose:
+    name: compose config
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose (with placeholder env)
+        run: |
+          docker compose --env-file .env.example -f deploy/docker-compose.yml config --quiet
+          docker compose --env-file .env.example -f deploy/docker-compose.yml --profile observability --profile web config --quiet
+      - name: Only loopback ports are published
+        run: |
+          docker compose --env-file .env.example -f deploy/docker-compose.yml --profile observability --profile web config --format json \
+            | python3 -c "import json,sys; c=json.load(sys.stdin); bad=[(n,p) for n,s in c['services'].items() for p in s.get('ports',[]) if p.get('host_ip')!='127.0.0.1']; print('published:', [(n,p['published']) for n,s in c['services'].items() for p in s.get('ports',[])]); sys.exit(1 if bad else 0)"
+      - name: Prometheus rules + alert unit tests
+        run: |
+          docker run --rm -v "$PWD/deploy/observability:/o:ro" -w /o --entrypoint promtool prom/prometheus:v3.1.0 check rules alerts.yml
+          docker run --rm -v "$PWD/deploy/observability:/o:ro" -w /o --entrypoint promtool prom/prometheus:v3.1.0 test rules alerts_test.yml
+
+  docker:
+    name: docker build (no push)
+    runs-on: ubuntu-24.04
+    needs: [core, gateway, relay, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: core, context: services/core, build-contexts: "web=web"}
+          - {name: gateway, context: services/gateway, build-contexts: ""}
+          - {name: relay, context: services/relay, build-contexts: ""}
+          - {name: web, context: web, build-contexts: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          build-contexts: ${{ matrix.build-contexts }}
+          push: false
+          tags: agentroom-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

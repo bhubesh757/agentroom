@@ -1,0 +1,27 @@
+AgentRoom {{ .Chart.AppVersion }} is installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Nothing is exposed outside the cluster{{ if .Values.ingress.enabled }} except through the Ingress host {{ .Values.ingress.host }}{{ end }}.
+
+1. Open the console on this machine only (binds 127.0.0.1):
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "agentroom.fullname" . }}-core {{ .Values.core.port }}:{{ .Values.core.port }}
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "agentroom.fullname" . }}-relay {{ .Values.relay.port }}:{{ .Values.relay.port }}
+   then browse http://127.0.0.1:{{ .Values.core.port }}/app/
+
+2. Check health:
+   curl -s http://127.0.0.1:{{ .Values.core.port }}/healthz
+
+3. Pods:
+   kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+{{- if gt (int .Values.gateway.replicas) 1 }}
+
+WARNING: gateway.replicas > 1. The v1 cost ledger is per process, so every daily cap is multiplied by the replica count.
+{{- end }}
+{{- if gt (int .Values.relay.replicas) 1 }}
+
+WARNING: relay.replicas > 1. Core publishes to one relay pod per event; browsers on other pods miss events in v1.
+{{- end }}
+{{- if .Values.networkPolicy.enabled }}
+
+NetworkPolicy is on: only the gateway can reach outside the cluster ({{ join ", " .Values.networkPolicy.gatewayEgress.cidrs }}).
+NetworkPolicy needs a CNI that enforces it (k3s's built-in policy controller and kind >= 0.24 do; plain flannel does not).
+{{- end }}

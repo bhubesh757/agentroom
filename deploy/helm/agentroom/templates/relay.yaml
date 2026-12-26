@@ -1,0 +1,70 @@
+{{- $fullname := include "agentroom.fullname" . -}}
+{{- $secret := include "agentroom.secretName" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-relay
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "relay") | nindent 4 }}
+spec:
+  replicas: {{ .Values.relay.replicas }}
+  selector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "relay") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agentroom.selectorLabels" (dict "root" $ "component" "relay") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "agentroom.podSecurityContext" . | nindent 8 }}
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: relay
+          image: {{ include "agentroom.image" (dict "root" $ "image" .Values.relay.image) }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - {name: http, containerPort: {{ .Values.relay.port }}, protocol: TCP}
+          env:
+            - {name: RELAY_ADDR, value: {{ printf "0.0.0.0:%v" .Values.relay.port | quote }}}
+            - {name: RUST_LOG, value: {{ .Values.relay.logLevel | quote }}}
+            - name: RELAY_PUBLISH_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $secret }}, key: relay-publish-secret}
+            - name: RELAY_JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $secret }}, key: relay-jwt-secret}
+            {{- with .Values.relay.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            {{- include "agentroom.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.relay.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-relay
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "relay") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "agentroom.selectorLabels" (dict "root" $ "component" "relay") | nindent 4 }}
+  ports:
+    - {name: http, port: {{ .Values.relay.port }}, targetPort: http, protocol: TCP}

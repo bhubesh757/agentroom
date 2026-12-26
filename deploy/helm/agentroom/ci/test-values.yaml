@@ -1,0 +1,16 @@
+# Used by CI (helm lint / helm template) only. Placeholder secrets, NOT for real use.
+secrets:
+  gatewaySecret: ci-placeholder
+  relayPublishSecret: ci-placeholder
+  relayJwtSecret: ci-placeholder
+  secretKey: ci-placeholder
+  postgresPassword: ci-placeholder
+web:
+  enabled: true
+ingress:
+  enabled: true
+serviceMonitor:
+  enabled: true
+core:
+  autoscaling:
+    enabled: true

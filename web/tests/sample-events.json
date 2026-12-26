@@ -1,0 +1,1025 @@
+[
+ {
+  "id": 1,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:00.000Z",
+  "agent_id": "ag_asha",
+  "type": "agent.hired",
+  "data": {
+   "name": "Asha",
+   "role": "Coder",
+   "avatar": "dev-1",
+   "floor": "Engineering",
+   "desk": 0,
+   "llm": {
+    "provider": "ollama",
+    "model": "qwen3.5:9b"
+   }
+  }
+ },
+ {
+  "id": 2,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:02.000Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.hired",
+  "data": {
+   "name": "Ravi",
+   "role": "Tester",
+   "avatar": "dev-3",
+   "floor": "Engineering",
+   "desk": 1,
+   "llm": {
+    "provider": "mock",
+    "model": "mock-1"
+   }
+  }
+ },
+ {
+  "id": 3,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:04.000Z",
+  "agent_id": "ag_meera",
+  "type": "agent.hired",
+  "data": {
+   "name": "Meera",
+   "role": "Writer",
+   "avatar": "dev-6",
+   "floor": "Research",
+   "desk": 0,
+   "llm": {
+    "provider": "openai",
+    "model": "gpt-4o-mini"
+   }
+  }
+ },
+ {
+  "id": 4,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:06.000Z",
+  "agent_id": "ag_meera",
+  "type": "speech",
+  "data": {
+   "text": "Hi team! Ready to write."
+  }
+ },
+ {
+  "id": 5,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:09.000Z",
+  "agent_id": null,
+  "type": "task.created",
+  "data": {
+   "task_id": "t_1",
+   "title": "Ship add() with tests and a release note",
+   "assignees": [
+    "ag_asha",
+    "ag_ravi",
+    "ag_meera"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:10.000Z",
+  "agent_id": null,
+  "type": "meeting.started",
+  "data": {
+   "meeting_id": "m_1",
+   "topic": "Kickoff: ship add()",
+   "attendees": [
+    "ag_asha",
+    "ag_ravi",
+    "ag_meera"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:10.200Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "in_meeting",
+   "reason": "meeting m_1"
+  }
+ },
+ {
+  "id": 8,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:10.400Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "in_meeting",
+   "reason": "meeting m_1"
+  }
+ },
+ {
+  "id": 9,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:10.600Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "in_meeting",
+   "reason": "meeting m_1"
+  }
+ },
+ {
+  "id": 10,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:13.600Z",
+  "agent_id": "ag_asha",
+  "type": "meeting.message",
+  "data": {
+   "meeting_id": "m_1",
+   "text": "I'll write add() in hello.py."
+  }
+ },
+ {
+  "id": 11,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:13.700Z",
+  "agent_id": "ag_asha",
+  "type": "llm.call",
+  "data": {
+   "provider": "ollama",
+   "model": "qwen3.5:9b",
+   "tokens_in": 410,
+   "tokens_out": 22,
+   "cost_usd": 0,
+   "latency_ms": 900
+  }
+ },
+ {
+  "id": 12,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:16.700Z",
+  "agent_id": "ag_ravi",
+  "type": "meeting.message",
+  "data": {
+   "meeting_id": "m_1",
+   "text": "I'll write the tests and run pytest."
+  }
+ },
+ {
+  "id": 13,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:16.800Z",
+  "agent_id": "ag_ravi",
+  "type": "llm.call",
+  "data": {
+   "provider": "mock",
+   "model": "mock-1",
+   "tokens_in": 380,
+   "tokens_out": 9,
+   "cost_usd": 0.000027,
+   "latency_ms": 40
+  }
+ },
+ {
+  "id": 14,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:19.800Z",
+  "agent_id": "ag_meera",
+  "type": "meeting.message",
+  "data": {
+   "meeting_id": "m_1",
+   "text": "I'll draft the release note and email the team."
+  }
+ },
+ {
+  "id": 15,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:19.900Z",
+  "agent_id": "ag_meera",
+  "type": "llm.call",
+  "data": {
+   "provider": "openai",
+   "model": "gpt-4o-mini",
+   "tokens_in": 402,
+   "tokens_out": 14,
+   "cost_usd": 0.000069,
+   "latency_ms": 620
+  }
+ },
+ {
+  "id": 16,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:21.900Z",
+  "agent_id": "ag_meera",
+  "type": "llm.call",
+  "data": {
+   "provider": "openai",
+   "model": "gpt-4o-mini",
+   "tokens_in": 520,
+   "tokens_out": 48,
+   "cost_usd": 0.000107,
+   "latency_ms": 810
+  }
+ },
+ {
+  "id": 17,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:22.900Z",
+  "agent_id": null,
+  "type": "meeting.ended",
+  "data": {
+   "meeting_id": "m_1",
+   "summary": "Asha writes add() in hello.py, Ravi tests it with pytest, Meera writes the release note and emails it after approval."
+  }
+ },
+ {
+  "id": 18,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:23.100Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "in_meeting",
+   "to": "idle",
+   "reason": "meeting ended"
+  }
+ },
+ {
+  "id": 19,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:23.300Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "in_meeting",
+   "to": "idle",
+   "reason": "meeting ended"
+  }
+ },
+ {
+  "id": 20,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:23.500Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "in_meeting",
+   "to": "idle",
+   "reason": "meeting ended"
+  }
+ },
+ {
+  "id": 21,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:25.500Z",
+  "agent_id": "ag_asha",
+  "type": "task.started",
+  "data": {
+   "task_id": "t_1"
+  }
+ },
+ {
+  "id": 22,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:25.700Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "thinking",
+   "reason": "task t_1"
+  }
+ },
+ {
+  "id": 23,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:27.700Z",
+  "agent_id": "ag_asha",
+  "type": "llm.call",
+  "data": {
+   "provider": "ollama",
+   "model": "qwen3.5:9b",
+   "tokens_in": 650,
+   "tokens_out": 60,
+   "cost_usd": 0,
+   "latency_ms": 1400
+  }
+ },
+ {
+  "id": 24,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:28.000Z",
+  "agent_id": "ag_asha",
+  "type": "speech",
+  "data": {
+   "text": "I'll write add() first."
+  }
+ },
+ {
+  "id": 25,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:28.500Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "acting",
+   "reason": "write_file"
+  }
+ },
+ {
+  "id": 26,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:28.700Z",
+  "agent_id": "ag_asha",
+  "type": "tool.call",
+  "data": {
+   "tool": "write_file",
+   "args_preview": "path=hello.py"
+  }
+ },
+ {
+  "id": 27,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:30.200Z",
+  "agent_id": "ag_asha",
+  "type": "tool.result",
+  "data": {
+   "tool": "write_file",
+   "ok": true,
+   "preview": "wrote 37 bytes to hello.py"
+  }
+ },
+ {
+  "id": 28,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:30.500Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "acting",
+   "to": "thinking",
+   "reason": "next step"
+  }
+ },
+ {
+  "id": 29,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:32.500Z",
+  "agent_id": "ag_asha",
+  "type": "llm.call",
+  "data": {
+   "provider": "ollama",
+   "model": "qwen3.5:9b",
+   "tokens_in": 720,
+   "tokens_out": 30,
+   "cost_usd": 0,
+   "latency_ms": 1100
+  }
+ },
+ {
+  "id": 30,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:32.800Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "acting",
+   "reason": "read_file"
+  }
+ },
+ {
+  "id": 31,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:33.000Z",
+  "agent_id": "ag_asha",
+  "type": "tool.call",
+  "data": {
+   "tool": "read_file",
+   "args_preview": "path=hello.py"
+  }
+ },
+ {
+  "id": 32,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:34.000Z",
+  "agent_id": "ag_asha",
+  "type": "tool.result",
+  "data": {
+   "tool": "read_file",
+   "ok": true,
+   "preview": "def add(a, b): return a + b"
+  }
+ },
+ {
+  "id": 33,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:34.500Z",
+  "agent_id": "ag_ravi",
+  "type": "task.started",
+  "data": {
+   "task_id": "t_1"
+  }
+ },
+ {
+  "id": 34,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:34.700Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "thinking",
+   "reason": "task t_1"
+  }
+ },
+ {
+  "id": 35,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:36.200Z",
+  "agent_id": "ag_ravi",
+  "type": "llm.call",
+  "data": {
+   "provider": "mock",
+   "model": "mock-1",
+   "tokens_in": 600,
+   "tokens_out": 25,
+   "cost_usd": 0.000338,
+   "latency_ms": 35
+  }
+ },
+ {
+  "id": 36,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:36.500Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "acting",
+   "reason": "run_tests"
+  }
+ },
+ {
+  "id": 37,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:36.700Z",
+  "agent_id": "ag_ravi",
+  "type": "tool.call",
+  "data": {
+   "tool": "run_tests",
+   "args_preview": "python -m pytest -q"
+  }
+ },
+ {
+  "id": 38,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:37.700Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "acting",
+   "to": "idle",
+   "reason": "step done"
+  }
+ },
+ {
+  "id": 39,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:38.200Z",
+  "agent_id": "ag_asha",
+  "type": "speech",
+  "data": {
+   "text": "add() is done. Coffee time."
+  }
+ },
+ {
+  "id": 40,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:39.200Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "on_break",
+   "reason": "idle 60s"
+  }
+ },
+ {
+  "id": 41,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:41.200Z",
+  "agent_id": "ag_ravi",
+  "type": "tool.result",
+  "data": {
+   "tool": "run_tests",
+   "ok": true,
+   "preview": "1 passed in 0.02s"
+  }
+ },
+ {
+  "id": 42,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:41.500Z",
+  "agent_id": "ag_ravi",
+  "type": "speech",
+  "data": {
+   "text": "Tests pass: 1 passed."
+  }
+ },
+ {
+  "id": 43,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:42.000Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "acting",
+   "to": "thinking",
+   "reason": "next step"
+  }
+ },
+ {
+  "id": 44,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:43.500Z",
+  "agent_id": "ag_ravi",
+  "type": "llm.call",
+  "data": {
+   "provider": "mock",
+   "model": "mock-1",
+   "tokens_in": 700,
+   "tokens_out": 40,
+   "cost_usd": 0.00041,
+   "latency_ms": 30
+  }
+ },
+ {
+  "id": 45,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:44.000Z",
+  "agent_id": "ag_ravi",
+  "type": "approval.requested",
+  "data": {
+   "approval_id": "ap_2",
+   "tool": "send_email",
+   "args_preview": "to=everyone@example.com subject=\"Tests passed!!!\""
+  }
+ },
+ {
+  "id": 46,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:44.100Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "blocked",
+   "reason": "approval ap_2"
+  }
+ },
+ {
+  "id": 47,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:44.600Z",
+  "agent_id": "ag_meera",
+  "type": "task.started",
+  "data": {
+   "task_id": "t_1"
+  }
+ },
+ {
+  "id": 48,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:44.800Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "thinking",
+   "reason": "task t_1"
+  }
+ },
+ {
+  "id": 49,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:46.800Z",
+  "agent_id": "ag_meera",
+  "type": "llm.call",
+  "data": {
+   "provider": "openai",
+   "model": "gpt-4o-mini",
+   "tokens_in": 900,
+   "tokens_out": 220,
+   "cost_usd": 0.000267,
+   "latency_ms": 1900
+  }
+ },
+ {
+  "id": 50,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:47.100Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "acting",
+   "reason": "write_file"
+  }
+ },
+ {
+  "id": 51,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:47.300Z",
+  "agent_id": "ag_meera",
+  "type": "tool.call",
+  "data": {
+   "tool": "write_file",
+   "args_preview": "path=RELEASE.md"
+  }
+ },
+ {
+  "id": 52,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:48.300Z",
+  "agent_id": "ag_meera",
+  "type": "tool.result",
+  "data": {
+   "tool": "write_file",
+   "ok": true,
+   "preview": "wrote 412 bytes to RELEASE.md"
+  }
+ },
+ {
+  "id": 53,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:48.600Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "acting",
+   "to": "thinking",
+   "reason": "next step"
+  }
+ },
+ {
+  "id": 54,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:50.100Z",
+  "agent_id": "ag_meera",
+  "type": "llm.call",
+  "data": {
+   "provider": "openai",
+   "model": "gpt-4o-mini",
+   "tokens_in": 1100,
+   "tokens_out": 60,
+   "cost_usd": 0.000201,
+   "latency_ms": 1200
+  }
+ },
+ {
+  "id": 55,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:50.600Z",
+  "agent_id": "ag_meera",
+  "type": "approval.requested",
+  "data": {
+   "approval_id": "ap_1",
+   "tool": "send_email",
+   "args_preview": "to=team@example.com subject=\"Release: add()\""
+  }
+ },
+ {
+  "id": 56,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:50.700Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "blocked",
+   "reason": "approval ap_1"
+  }
+ },
+ {
+  "id": 57,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:51.100Z",
+  "agent_id": "ag_meera",
+  "type": "speech",
+  "data": {
+   "text": "Waiting for approval to email the team."
+  }
+ },
+ {
+  "id": 58,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:56.100Z",
+  "agent_id": null,
+  "type": "approval.decided",
+  "data": {
+   "approval_id": "ap_2",
+   "decision": "deny",
+   "by": "owner@demo.example"
+  }
+ },
+ {
+  "id": 59,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:56.300Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "blocked",
+   "to": "thinking",
+   "reason": "approval denied"
+  }
+ },
+ {
+  "id": 60,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:00:56.700Z",
+  "agent_id": "ag_ravi",
+  "type": "speech",
+  "data": {
+   "text": "Okay, I won't send that email."
+  }
+ },
+ {
+  "id": 61,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:00.700Z",
+  "agent_id": null,
+  "type": "approval.decided",
+  "data": {
+   "approval_id": "ap_1",
+   "decision": "approve",
+   "by": "owner@demo.example"
+  }
+ },
+ {
+  "id": 62,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:00.900Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "blocked",
+   "to": "acting",
+   "reason": "send_email"
+  }
+ },
+ {
+  "id": 63,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:01.100Z",
+  "agent_id": "ag_meera",
+  "type": "tool.call",
+  "data": {
+   "tool": "send_email",
+   "args_preview": "to=team@example.com subject=\"Release: add()\""
+  }
+ },
+ {
+  "id": 64,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:02.100Z",
+  "agent_id": "ag_meera",
+  "type": "tool.result",
+  "data": {
+   "tool": "send_email",
+   "ok": true,
+   "preview": "recorded to outbox (not sent in v1)"
+  }
+ },
+ {
+  "id": 65,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:02.400Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "acting",
+   "to": "thinking",
+   "reason": "next step"
+  }
+ },
+ {
+  "id": 66,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:03.400Z",
+  "agent_id": "ag_meera",
+  "type": "llm.refused",
+  "data": {
+   "reason": "cost_cap",
+   "detail": "spent $0.0006 of $0.0006 today"
+  }
+ },
+ {
+  "id": 67,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:03.600Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "idle",
+   "reason": "cost cap reached"
+  }
+ },
+ {
+  "id": 68,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:03.900Z",
+  "agent_id": "ag_meera",
+  "type": "speech",
+  "data": {
+   "text": "I hit my daily budget. Pausing until tomorrow."
+  }
+ },
+ {
+  "id": 69,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:05.400Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "thinking",
+   "to": "idle",
+   "reason": "step done"
+  }
+ },
+ {
+  "id": 70,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:06.400Z",
+  "agent_id": "ag_asha",
+  "type": "agent.state",
+  "data": {
+   "from": "on_break",
+   "to": "idle",
+   "reason": "break over"
+  }
+ },
+ {
+  "id": 71,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:07.400Z",
+  "agent_id": "ag_asha",
+  "type": "task.done",
+  "data": {
+   "task_id": "t_1",
+   "result": "add() written, 1 test passing, release note emailed (outbox)."
+  }
+ },
+ {
+  "id": 72,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:07.900Z",
+  "agent_id": "ag_asha",
+  "type": "speech",
+  "data": {
+   "text": "Task done. Nice work, team!"
+  }
+ },
+ {
+  "id": 73,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:08.900Z",
+  "agent_id": "ag_asha",
+  "type": "agent.updated",
+  "data": {
+   "fields": [
+    "limits"
+   ]
+  }
+ },
+ {
+  "id": 74,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:10.900Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "fired",
+   "reason": "role merged into Coder"
+  }
+ },
+ {
+  "id": 75,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:11.000Z",
+  "agent_id": "ag_ravi",
+  "type": "agent.fired",
+  "data": {
+   "reason": "role merged into Coder",
+   "revoked_connectors": [
+    "github"
+   ]
+  }
+ },
+ {
+  "id": 76,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:14.000Z",
+  "agent_id": "ag_meera",
+  "type": "agent.state",
+  "data": {
+   "from": "idle",
+   "to": "on_break",
+   "reason": "idle 60s"
+  }
+ },
+ {
+  "id": 77,
+  "tenant_id": "org_demo",
+  "office_id": "off_1",
+  "ts": "2026-12-25T09:01:15.000Z",
+  "agent_id": "ag_meera",
+  "type": "speech",
+  "data": {
+   "text": "Tea break."
+  }
+ }
+]

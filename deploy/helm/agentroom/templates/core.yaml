@@ -1,0 +1,143 @@
+{{- $fullname := include "agentroom.fullname" . -}}
+{{- if .Values.core.workspace.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullname }}-core-data
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "core") | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.core.workspace.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.core.workspace.persistence.size }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-core
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "core") | nindent 4 }}
+spec:
+  {{- if not .Values.core.autoscaling.enabled }}
+  replicas: {{ .Values.core.replicas }}
+  {{- end }}
+  strategy:
+    # one runtime at a time (agent loops are in-process in v1)
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "agentroom.podSecurityContext" . | nindent 8 }}
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      {{- if .Values.core.runInitDb }}
+      initContainers:
+        - name: init-db
+          image: {{ include "agentroom.image" (dict "root" $ "image" .Values.core.image) }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          command: ["python", "-m", "agentroom", "init-db"]
+          envFrom:
+            - configMapRef: {name: {{ $fullname }}-config}
+          env:
+            {{- include "agentroom.core.env" . | nindent 12 }}
+          securityContext:
+            {{- include "agentroom.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.core.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: data, mountPath: /data}
+      {{- end }}
+      containers:
+        - name: core
+          image: {{ include "agentroom.image" (dict "root" $ "image" .Values.core.image) }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          command: ["python", "-m", "agentroom", "serve"]
+          ports:
+            - {name: http, containerPort: {{ .Values.core.port }}, protocol: TCP}
+          envFrom:
+            - configMapRef: {name: {{ $fullname }}-config}
+          env:
+            {{- include "agentroom.core.env" . | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            {{- include "agentroom.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.core.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: data
+          {{- if .Values.core.workspace.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $fullname }}-core-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-core
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "core") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "agentroom.selectorLabels" (dict "root" $ "component" "core") | nindent 4 }}
+  ports:
+    - {name: http, port: {{ .Values.core.port }}, targetPort: http, protocol: TCP}
+{{- if .Values.core.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $fullname }}-core
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "core") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $fullname }}-core
+  minReplicas: {{ .Values.core.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.core.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.core.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}

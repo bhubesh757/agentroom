@@ -1,0 +1,99 @@
+{{- $fullname := include "agentroom.fullname" . -}}
+{{- $secret := include "agentroom.secretName" . -}}
+{{- if .Values.gateway.ledger.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullname }}-gateway-ledger
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "gateway") | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.gateway.ledger.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.gateway.ledger.persistence.size }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-gateway
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "gateway") | nindent 4 }}
+spec:
+  replicas: {{ .Values.gateway.replicas }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "agentroom.selectorLabels" (dict "root" $ "component" "gateway") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agentroom.selectorLabels" (dict "root" $ "component" "gateway") | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "agentroom.podSecurityContext" . | nindent 8 }}
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: gateway
+          image: {{ include "agentroom.image" (dict "root" $ "image" .Values.gateway.image) }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - {name: http, containerPort: {{ .Values.gateway.port }}, protocol: TCP}
+          env:
+            - {name: GATEWAY_ADDR, value: {{ printf "0.0.0.0:%v" .Values.gateway.port | quote }}}
+            - {name: OLLAMA_URL, value: {{ .Values.gateway.ollamaUrl | quote }}}
+            - {name: GATEWAY_LEDGER_PATH, value: /data/ledger.json}
+            - name: GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $secret }}, key: gateway-secret}
+            {{- with .Values.gateway.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            {{- include "agentroom.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.gateway.resources | nindent 12 }}
+          volumeMounts:
+            - {name: ledger, mountPath: /data}
+      volumes:
+        - name: ledger
+          {{- if .Values.gateway.ledger.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $fullname }}-gateway-ledger
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-gateway
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "gateway") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "agentroom.selectorLabels" (dict "root" $ "component" "gateway") | nindent 4 }}
+  ports:
+    - {name: http, port: {{ .Values.gateway.port }}, targetPort: http, protocol: TCP}

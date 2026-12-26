@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentRoom v1 — office replay</title>
+<meta name="claude:search" content="A replay of an AgentRoom office: AI agents at desks on two floors, a break room and a meeting room, driven by a recorded event log. Press play to watch agents think, use tools, wait for approval, hold a kickoff meeting, take coffee breaks and get fired, with a plain-words event feed, an approvals panel and cost per agent. Like a pixel-art office simulation or a multi-agent dashboard.">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--muted:#667085;--line:#dde2ea;--accent:#3b5bdb;--red:#d93636;--green:#1f9d55;--purple:#7b3fe4;
+--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #8aa2ff;outline-offset:2px}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:.9rem 1.25rem}
+.top-inner{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.25) 50%),linear-gradient(135deg,#3b5bdb,#7b3fe4);display:inline-block;flex:none}
+h1{font-size:1.3rem;margin:0;letter-spacing:-.01em}h2{font-size:1rem;margin:0 0 .6rem}
+.sub{color:var(--muted);font-size:.88rem;margin:0}
+.pill{font-size:.75rem;font-weight:700;background:#eef1f6;color:#475467;border-radius:999px;padding:.15rem .6rem}
+main{max-width:1500px;margin:0 auto;padding:1rem 1.25rem 2rem;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:1rem}
+.col{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+.controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.controls input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.btn{font:inherit;font-weight:600;font-size:.88rem;border:1px solid var(--line);background:#fff;color:var(--ink);padding:.45rem .9rem;border-radius:8px;cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:#f3f5f9}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn-primary:hover:not(:disabled){background:#2f4bc0}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;font-weight:700;border:0;background:#fff;padding:.42rem .7rem;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:#e7ecff;color:var(--accent)}
+#play{min-width:5.5rem}
+#time{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:12rem}
+#canvas-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;line-height:0}
+#canvas-wrap canvas{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;list-style:none;margin:0;padding:0;font-size:.8rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.45rem;vertical-align:middle}
+.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}.head h2{margin:0}
+.badge{font-size:.72rem;font-weight:800;background:#fde8e8;color:var(--red);border-radius:999px;padding:.05rem .5rem;margin-left:.3rem}
+.approval{border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;margin-bottom:.5rem}
+.approval.pending{border-color:#f3c2c2;background:#fff7f7}.approval p{margin:0 0 .45rem}
+.btn-row{display:flex;flex-wrap:wrap;gap:.4rem}.note{font-size:.78rem;color:var(--muted);margin:.45rem 0 0!important}
+.args{display:block;font-family:var(--mono);font-size:.78rem;color:#5b6475;margin-top:.2rem;word-break:break-word}
+code{font-family:var(--mono);font-size:.86em;background:#f0f2f7;padding:.05em .35em;border-radius:4px}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;border-radius:999px;padding:.1rem .55rem;background:#eef1f6;color:#475467}
+.chip-green{background:#e6f6ec;color:#146c3c}.chip-red{background:#fde8e8;color:var(--red)}.chip-purple{background:#efe6ff;color:var(--purple)}
+.meeting{padding:.5rem 0;border-bottom:1px solid #eef1f5}.meeting:last-child{border-bottom:0}
+.meeting p{margin:0}.meeting-topic{font-weight:700}.summary{margin-top:.35rem!important;padding:.5rem .65rem;background:#f6f2fc;border-radius:8px;font-size:.88rem}
+.muted{color:var(--muted)}.small{font-size:.82rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line);padding:.4rem}
+td{border-bottom:1px solid #eef1f5;padding:.45rem .4rem}.num{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0}.row-fired td{color:#98a2b3}
+.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow-y:auto}
+.feed-item{display:grid;grid-template-columns:4.4rem 1fr;gap:.5rem;padding:.38rem .25rem .38rem .6rem;border-left:3px solid #cfd6e2;margin-bottom:.25rem;font-size:.86rem;line-height:1.4}
+.feed-item time{color:var(--muted);font-size:.76rem;font-variant-numeric:tabular-nums;padding-top:.1rem}
+.tone-good{border-left-color:var(--green)}.tone-bad{border-left-color:var(--red);background:#fff6f6}
+.tone-warn{border-left-color:#e8a317;background:#fffaf0}.tone-info{border-left-color:#6a8cff}.tone-muted{color:#475467}
+.toggle{font-size:.8rem;color:var(--muted);display:inline-flex;gap:.3rem;align-items:center;cursor:pointer}
+footer{max-width:1500px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);font-size:.8rem}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+@media (max-width:560px){main{padding:.75rem}.card{padding:.8rem}#time{min-width:0;width:100%}h1{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <span class="logo" aria-hidden="true"></span>
+  <div><h1>AgentRoom v1 — office replay</h1>
+  <p class="sub">A recorded event log, replayed in your browser. No model is called to animate: every frame comes from the log.</p></div>
+  <span class="pill" id="event-count"></span>
+</div></header>
+<main>
+  <div class="col">
+    <section class="card" aria-label="Replay controls">
+      <div class="controls">
+        <button type="button" id="play" class="btn btn-primary" aria-pressed="true">Pause</button>
+        <div class="seg" role="group" aria-label="Speed">
+          <button type="button" data-speed="1" aria-pressed="true">1x</button>
+          <button type="button" data-speed="4" aria-pressed="false">4x</button>
+          <button type="button" data-speed="16" aria-pressed="false">16x</button>
+        </div>
+        <label class="sr-only" for="scrub" style="position:absolute;left:-9999px">Position in the event log</label>
+        <input type="range" id="scrub" min="0" max="0" value="0" step="1">
+        <span id="time" aria-live="off"></span>
+      </div>
+    </section>
+    <div id="canvas-wrap"><canvas id="office" role="img" aria-label="Office replay"></canvas></div>
+    <ul class="legend" aria-label="State colours">
+      <li><span class="dot" style="background:#2f6fed"></span>thinking</li>
+      <li><span class="dot" style="background:#1f9d55"></span>working</li>
+      <li><span class="dot" style="background:#d93636"></span>needs approval</li>
+      <li><span class="dot" style="background:#8b5a2b"></span>on break</li>
+      <li><span class="dot" style="background:#7b3fe4"></span>in meeting</li>
+      <li><span class="dot" style="background:#8a94a6"></span>idle</li>
+      <li><span class="dot" style="background:#9aa0a6"></span>fired (walks out)</li>
+    </ul>
+    <section class="card" aria-labelledby="cost-title">
+      <div class="head"><h2 id="cost-title">Cost per agent</h2><span class="small muted">from llm.call events</span></div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">State</th><th scope="col">LLM</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Cost</th></tr></thead>
+        <tbody id="costs"></tbody>
+        <tfoot><tr><td colspan="4">Total</td><td class="num" id="total">$0</td></tr></tfoot>
+      </table></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card" aria-labelledby="ap-title">
+      <div class="head"><h2 id="ap-title">Approvals <span class="badge" id="approvals-count" hidden></span></h2></div>
+      <div id="approvals"></div>
+    </section>
+    <section class="card" aria-labelledby="feed-title">
+      <div class="head"><h2 id="feed-title">What happened, in words</h2>
+        <label class="toggle"><input type="checkbox" id="details"> Show model calls</label></div>
+      <ol class="feed" id="feed" role="log" aria-live="polite"></ol>
+    </section>
+    <section class="card" aria-labelledby="m-title">
+      <h2 id="m-title">Meetings</h2>
+      <div id="meetings"></div>
+    </section>
+  </div>
+</main>
+<footer>Keyboard: Space plays or pauses. Built by demo/build_demo.mjs from an AgentRoom event log (CONTRACTS.md §1).</footer>
+<!--EVENTS-->
+<!--BUNDLE-->
+</body>
+</html>

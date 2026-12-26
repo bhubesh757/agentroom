@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agentroom.fullname" . }}-config
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "config") | nindent 4 }}
+data:
+  HOST: "0.0.0.0"
+  GATEWAY_URL: {{ printf "http://%s:%v" (include "agentroom.svc" (dict "root" $ "component" "gateway")) .Values.gateway.port | quote }}
+  RELAY_URL: {{ printf "http://%s:%v" (include "agentroom.svc" (dict "root" $ "component" "relay")) .Values.relay.port | quote }}
+  RELAY_PUBLIC_URL: {{ .Values.core.relayPublicUrl | quote }}
+  OLLAMA_URL: {{ .Values.gateway.ollamaUrl | quote }}
+  WEB_DIST: "/srv/web"
+  WORKSPACE_ROOT: "/data/workspaces"

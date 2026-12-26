@@ -1,0 +1,45 @@
+{{- if .Values.ingress.enabled }}
+{{- $fullname := include "agentroom.fullname" . -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "agentroom.labels" (dict "root" $ "component" "ingress") | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-relay
+                port: {number: {{ .Values.relay.port }}}
+          {{- if .Values.web.enabled }}
+          - path: /app
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-web
+                port: {number: {{ .Values.web.port }}}
+          {{- end }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-core
+                port: {number: {{ .Values.core.port }}}
+{{- end }}

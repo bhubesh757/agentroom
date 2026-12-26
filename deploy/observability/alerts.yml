@@ -1,0 +1,76 @@
+# AgentRoom alert rules. Metric names follow docs/CONTRACTS.md (gateway, relay) and
+# the core metric names agreed in team.logs.
+groups:
+  - name: agentroom.gateway
+    rules:
+      - alert: AgentRoomGatewayUpstreamErrors
+        # failed share of upstream LLM calls over 5 minutes. The gateway labels each upstream
+        # attempt status="ok"|"error"; a request returns 502 when primary and fallback both error.
+        expr: |
+          sum(rate(agentroom_gateway_calls_total{status="error"}[5m]))
+            / clamp_min(sum(rate(agentroom_gateway_calls_total[5m])), 1e-9) > 0.10
+          and sum(rate(agentroom_gateway_calls_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: warning, service: gateway}
+        annotations:
+          summary: "Gateway upstream error rate above 10% for 10m"
+          description: "More than 10% of LLM calls failed upstream (after fallback). Check Ollama / provider reachability and keys."
+      - alert: AgentRoomCapRefusalsSpike
+        # refusals in the last 15m are 3x the hourly average and at least 5
+        expr: |
+          increase(agentroom_gateway_cap_refusals_total[15m]) > 5
+          and increase(agentroom_gateway_cap_refusals_total[15m])
+              > 3 * (increase(agentroom_gateway_cap_refusals_total[6h]) / 24)
+        for: 5m
+        labels: {severity: info, service: gateway}
+        annotations:
+          summary: "Cost-cap refusals spiking"
+          description: "Agents are hitting their daily cost caps far more than usual. A loop or a cap set too low?"
+      - alert: AgentRoomGatewayDown
+        expr: up{job="agentroom-gateway"} == 0
+        for: 2m
+        labels: {severity: critical, service: gateway}
+        annotations:
+          summary: "Gateway not scraped for 2m"
+
+  - name: agentroom.relay
+    rules:
+      - alert: AgentRoomRelayNoConnectionsWhileAgentsActive
+        # nobody is watching the office although agents are working: usually the relay or WS auth broke
+        expr: |
+          sum(agentroom_relay_connections) == 0
+          and on() sum(agentroom_core_agents{status=~"thinking|acting|in_meeting|blocked"}) > 0
+        for: 10m
+        labels: {severity: warning, service: relay}
+        annotations:
+          summary: "Relay has 0 WebSocket connections while agents are active"
+          description: "Browsers cannot see live events. Check relay health and RELAY_JWT_SECRET on core and relay."
+      - alert: AgentRoomCoreRelayPublishFailures
+        expr: increase(agentroom_core_relay_publish_failures_total[5m]) > 0
+        for: 5m
+        labels: {severity: warning, service: core}
+        annotations:
+          summary: "Core cannot publish events to the relay"
+          description: "core -> relay POST /internal/publish is failing (bad RELAY_PUBLISH_SECRET or relay down). Office view falls back to polling."
+      - alert: AgentRoomRelayDown
+        expr: up{job="agentroom-relay"} == 0
+        for: 2m
+        labels: {severity: critical, service: relay}
+        annotations:
+          summary: "Relay not scraped for 2m"
+
+  - name: agentroom.core
+    rules:
+      - alert: AgentRoomApprovalsPiling
+        expr: sum(agentroom_core_approvals_pending) > 10
+        for: 15m
+        labels: {severity: warning, service: core}
+        annotations:
+          summary: "More than 10 approvals pending for 15m"
+          description: "Agents are blocked waiting for a human. Open the console's Approvals page."
+      - alert: AgentRoomCoreDown
+        expr: up{job="agentroom-core"} == 0
+        for: 2m
+        labels: {severity: critical, service: core}
+        annotations:
+          summary: "Core not scraped for 2m"
