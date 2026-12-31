@@ -138,3 +138,11 @@ Core changes:
 MCP:
 - `services/mcp/notes_server.py`: example MCP stdio tool server for agents (tools `add_note {text?}`, `list_notes {}`, `search_notes {query?}`), notes kept in a JSON file in its cwd; missing args get defaults so the mock LLM's `{}` args work.
 - `services/mcp/agentroom_mcp.py`: AgentRoom as an MCP stdio server for Claude Code / Codex, talking to core over HTTP with `AGENTROOM_URL` + `AGENTROOM_TOKEN` (a session JWT): tools `list_agents, hire_agent, fire_agent (needs confirm=true), assign_task, list_tasks, list_approvals, decide_approval, office_overview, recent_events, search_memory`. Never prints the token.
+
+## 8. v1.2: missions and Gemini
+
+- Providers are `ollama`, `openai`, `gemini`, `mock`. `gemini` needs a key_id unless the gateway has `GEMINI_API_KEY` (core flag `AGENTROOM_GEMINI_SERVER_KEY`). The gateway never sends that key to a request that sets its own `base_url`.
+- A `PLAN:` user turn makes the mock answer with a three-step plan.
+- `GET/POST /api/missions`, `GET /api/missions/{id}`, `POST /api/missions/{id}/cancel`, `GET /api/missions/{id}/files`, `/files/content?path=`, `/archive`.
+- Events: `mission.created`, `mission.planned`, `mission.step`, `mission.done`, `mission.failed`, `mission.cancelled`, each with `mission_id`.
+- Tasks of a mission work in the mission's shared folder and always have `list_files`, `read_file`, `write_file`, `search`.

@@ -10,7 +10,8 @@ import { DESKS_PER_FLOOR, FLOORS, floorNameFor } from '@/lib/floors.js';
 import { PALETTE, floorCounts } from '@/lib/adapters.js';
 import { ApiError, errorText } from '@/lib/api';
 
-export const DEFAULT_MODELS = { ollama: 'qwen3.5:9b', mock: 'mock-1', openai: 'gpt-4o-mini' };
+export const DEFAULT_MODELS = { ollama: 'qwen3.5:9b', mock: 'mock-1', openai: 'gpt-4o-mini', gemini: 'gemini-3.8-flash' };
+export const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-carbon'];
 
 function planHint(e) {
   return e instanceof ApiError && (e.status === 402 || e.status === 403);
@@ -107,11 +108,12 @@ export function InviteDialog({ onClose }) {
 }
 
 /** Validate the hire form. Returns an error message or ''. Pure (exported for tests). */
-export function validateHire(f, allowedProviders) {
+export function validateHire(f, allowedProviders, serverKeys = []) {
   if (!f.name.trim()) return 'Give your new teammate a name.';
   if (!f.role.trim()) return 'What is their role? (e.g. Coder, Researcher)';
   if (!allowedProviders.includes(f.provider)) return `Your plan doesn’t allow ${f.provider}.`;
   if (f.provider === 'openai' && !f.keyId) return 'OpenAI needs one of your API keys (add one in Settings).';
+  if (f.provider === 'gemini' && !f.keyId && !serverKeys.includes('gemini')) return 'Gemini needs your API key (add one in Settings).';
   const cap = Number(f.cap);
   if (!Number.isFinite(cap) || cap < 0) return 'The daily cap must be 0 or more dollars.';
   return '';
@@ -195,7 +197,7 @@ export function HireDialog({ floor: initialFloor, slot, editAgent, onClose }) {
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const toolNames = useMemo(() => cat.tools.map((t) => t.name), [cat.tools]);
   async function submit() {
-    const msg = validateHire(f, allowed);
+    const msg = validateHire(f, allowed, st.me?.server_keys ?? []);
     if (msg) { setError(msg); return; }
     setBusy(true); setError('');
     try {
@@ -228,12 +230,12 @@ export function HireDialog({ floor: initialFloor, slot, editAgent, onClose }) {
           <div className="swatches" role="radiogroup" aria-label="Avatar colour">{PALETTE.map((p, i) => <button key={p.color} type="button" role="radio" aria-checked={f.color === i} aria-label={`Colour ${i + 1}`} className={`swatch ${f.color === i ? 'on' : ''}`} style={{ background: `linear-gradient(140deg,${p.grad[0]},${p.grad[1]})` }} onClick={() => set({ color: i })} />)}</div>
         </div>
         <div><label htmlFor="hire-provider">LLM provider</label>
-          <select id="hire-provider" value={f.provider} onChange={(e) => set({ provider: e.target.value, model: '' })}>{['ollama', 'mock', 'openai'].map((p) => <option key={p} value={p} disabled={!allowed.includes(p)}>{p}{allowed.includes(p) ? '' : ' (upgrade)'}</option>)}</select>
+          <select id="hire-provider" value={f.provider} onChange={(e) => set({ provider: e.target.value, model: '', keyId: '' })}>{['ollama', 'gemini', 'openai', 'mock'].map((p) => <option key={p} value={p} disabled={!allowed.includes(p)}>{p}{allowed.includes(p) ? '' : ' (upgrade)'}</option>)}</select>
         </div>
-        <div><label htmlFor="hire-model">Model</label><input id="hire-model" value={f.model} onChange={(e) => set({ model: e.target.value })} placeholder={DEFAULT_MODELS[f.provider]} /></div>
-        {f.provider === 'openai' && (
+        <div><label htmlFor="hire-model">Model</label><input id="hire-model" value={f.model} onChange={(e) => set({ model: e.target.value })} placeholder={DEFAULT_MODELS[f.provider]} list={f.provider === 'gemini' ? 'gemini-models' : undefined} /><datalist id="gemini-models">{GEMINI_MODELS.map((m) => <option key={m} value={m} />)}</datalist></div>
+        {(f.provider === 'openai' || f.provider === 'gemini') && (
           <div className="span-2"><label htmlFor="hire-key">API key</label>
-            <select id="hire-key" value={f.keyId} onChange={(e) => set({ keyId: e.target.value })}><option value="">Choose a stored key…</option>{cat.keys.filter((k) => k.provider === 'openai').map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>
+            <select id="hire-key" value={f.keyId} onChange={(e) => set({ keyId: e.target.value })}><option value="">{f.provider === 'gemini' && (st.me?.server_keys ?? []).includes('gemini') ? 'Server key from .env' : 'Choose a stored key…'}</option>{cat.keys.filter((k) => k.provider === f.provider).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>
           </div>
         )}
         <div><label htmlFor="hire-cap">Daily cost cap (USD)</label><input id="hire-cap" type="number" min="0" step="0.1" value={f.cap} onChange={(e) => set({ cap: e.target.value })} /></div>

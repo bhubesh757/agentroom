@@ -31,6 +31,14 @@ Open `demo/office3d.html` for the 3D office replaying a real runtime log (no bac
 
 Contracts between the services are in [docs/CONTRACTS.md](docs/CONTRACTS.md). The team's discussion is in [team.logs](team.logs). What was and wasn't tested is in [docs/TESTED.md](docs/TESTED.md).
 
+## New in 1.2
+
+- **Missions.** Give one big goal to a team. The lead plans it into steps, each agent builds its part in a shared folder, and you can run, read and download what they made.
+- **Gemini.** A `gemini` provider through Google's OpenAI-compatible API. Add your key under **Settings → API keys** (Pro or Team plan), or set `GEMINI_API_KEY` in `.env` to share one with every agent.
+- **More 3D.** A live mission board (steps as crystals, work flowing between them, a tower that grows as steps finish), plus a skyline, a meeting-table hologram and data motes in the office.
+
+**Start a mission:** Settings → Plan: Pro → API keys: paste your Gemini key → Missions → *Hire a Gemini build team* → write a goal (or use the example) → *Launch mission*. Free Gemini tiers are rate limited; the core waits and retries.
+
 ## Install and run (numbered, on your Mac or nova)
 
 Pick **A** to see it in two minutes, **B** to run the real stack without Docker, **C** for Docker Compose.

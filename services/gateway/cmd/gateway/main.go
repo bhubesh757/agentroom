@@ -49,8 +49,10 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	reg := providers.NewRegistry(providers.Config{
-		OllamaURL: env("OLLAMA_URL", "http://127.0.0.1:11434"),
-		OpenAIURL: env("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+		OllamaURL:    env("OLLAMA_URL", "http://127.0.0.1:11434"),
+		OpenAIURL:    env("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+		GeminiURL:    env("GEMINI_BASE_URL", ""),
+		GeminiAPIKey: os.Getenv("GEMINI_API_KEY"),
 	})
 	srv, err := api.New(secret, led, table, reg, metrics.New(), log)
 	if err != nil {

@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import logging
 import re
 import secrets
+import zipfile
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -14,24 +16,25 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import db, plans
+from . import __version__, db, plans
 from .config import Settings
 from .core import Core
 from .runtime.gateway_client import GatewayError
 from .runtime.guard import DecisionError
 from .runtime.memory import role_key
+from .runtime.missions import MAX_ACTIVE_PER_TENANT, workspace_for
 from .runtime.tools import BUILTIN_TOOLS, MAX_READ, ToolError, list_workspace, resolve_in
 from .security import hash_password, verify_password
 
 log = logging.getLogger("agentroom.api")
 
-PROVIDERS = ("ollama", "openai", "mock")
+PROVIDERS = ("ollama", "openai", "gemini", "mock")
 _DUMMY_HASH = hash_password("agentroom-dummy-password")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -39,6 +42,7 @@ DEFAULT_FLOORS = ("AI Lab", "Engineering", "Business", "Command")  # CONTRACTS Â
 DEFAULT_DESKS = 6
 INVITE_TTL = timedelta(days=7)
 WORKSPACE_LIST_MAX = 200
+ARCHIVE_MAX = 10 * 1024 * 1024
 ACTIVE_STATES = ("thinking", "acting")
 
 
@@ -150,6 +154,12 @@ class TaskIn(BaseModel):
     assignees: list[str] = Field(min_length=1, max_length=10)
 
 
+class MissionIn(BaseModel):
+    goal: str = Field(min_length=10, max_length=12000)
+    title: str = Field(default="", max_length=200)
+    agent_ids: list[str] = Field(min_length=1, max_length=6)
+
+
 class DecisionIn(BaseModel):
     decision: str
 
@@ -225,7 +235,7 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
         finally:
             await c.stop()
 
-    app = FastAPI(title="AgentRoom core", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="AgentRoom core", version=__version__, lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_credentials=False,
                        allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
 
@@ -319,8 +329,8 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
                 plans.enforce_byo_keys(ctx.plan)
                 if not c.one(db.api_keys, id=key_id, tenant_id=ctx.tenant):
                     raise HTTPException(400, f"unknown key_id '{key_id}'")
-            elif p == "openai":
-                raise HTTPException(400, "provider 'openai' needs a bring-your-own key (llm.key_id)")
+            elif p == "openai" or (p == "gemini" and not c.settings.gemini_server_key):
+                raise HTTPException(400, f"provider '{p}' needs a bring-your-own key (llm.key_id)")
         return llm.model_dump(exclude_none=True)
 
     def validate_catalog(c: Core, ctx: Ctx, skills: list[str], tools: list[str]) -> None:
@@ -480,6 +490,7 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
         u = await usage_today(c, ctx.tenant)
         return {"user": _user_out(ctx.user), "org": _org_out(ctx.org), "plan": ctx.plan,
                 "limits": plans.limits_for(ctx.plan),
+                "server_keys": ["gemini"] if c.settings.gemini_server_key else [],
                 "usage_today_usd": round(sum(a.get("spent_usd", 0) for a in u["agents"]), 8)}
 
     @app.post("/api/auth/ws-token")
@@ -870,6 +881,76 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
                                      body.assignees)
         return task_out(task)
 
+    # ---------------------------------------------------------- missions
+    def mission_out(c: Core, m: dict) -> dict:
+        ids = [s["task_id"] for s in m["plan"] if s.get("task_id")]
+        by_id = {t["id"]: t for t in _rows(c, select(db.tasks).where(db.tasks.c.id.in_(ids)))} if ids else {}
+        steps = []
+        for s in m["plan"]:
+            t = by_id.get(s.get("task_id")) or {}
+            steps.append({**s, "status": t.get("status") or "waiting", "result": t.get("result"),
+                          "error": t.get("error")})
+        return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent_ids": m["agent_ids"],
+                "status": m["status"], "summary": m["summary"], "error": m["error"], "steps": steps,
+                "created_at": db.iso(m["created_at"]), "updated_at": db.iso(m["updated_at"])}
+
+    @app.get("/api/missions")
+    async def list_missions(request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        rows = _rows(c, select(db.missions).where(db.missions.c.tenant_id == ctx.tenant)
+                     .order_by(db.missions.c.created_at))
+        return {"missions": [mission_out(c, m) for m in rows]}
+
+    @app.get("/api/missions/{mission_id}")
+    async def get_mission(mission_id: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        return mission_out(c, own(c, db.missions, ctx, mission_id, "mission"))
+
+    @app.post("/api/missions", status_code=201)
+    async def create_mission(body: MissionIn, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        agents_ = live_agents(c, ctx, body.agent_ids)
+        if c.runtime.missions.active_count(ctx.tenant) >= MAX_ACTIVE_PER_TENANT:
+            raise HTTPException(409, f"{MAX_ACTIVE_PER_TENANT} missions are already running; wait or cancel one")
+        goal = body.goal.strip()
+        title = body.title.strip() or goal.splitlines()[0][:80]
+        row = c.runtime.missions.create(ctx.tenant, agents_[0]["office_id"], title, goal, body.agent_ids)
+        return mission_out(c, row)
+
+    @app.post("/api/missions/{mission_id}/cancel")
+    async def cancel_mission(mission_id: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        own(c, db.missions, ctx, mission_id, "mission")
+        return mission_out(c, c.runtime.missions.cancel(mission_id))
+
+    def mission_dir(c: Core, ctx: Ctx, mission_id: str) -> Path:
+        own(c, db.missions, ctx, mission_id, "mission")
+        return workspace_for(c.settings, ctx.tenant, mission_id)
+
+    @app.get("/api/missions/{mission_id}/files")
+    async def mission_files(mission_id: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        return {"files": list_workspace(mission_dir(c, ctx, mission_id), WORKSPACE_LIST_MAX)}
+
+    @app.get("/api/missions/{mission_id}/files/content")
+    async def mission_file(mission_id: str, path: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        return read_text_file(mission_dir(c, ctx, mission_id), path)
+
+    @app.get("/api/missions/{mission_id}/archive")
+    async def mission_archive(mission_id: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        root = mission_dir(c, ctx, mission_id)
+        buf, total = io.BytesIO(), 0
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in list_workspace(root, WORKSPACE_LIST_MAX):
+                total += f["size"]
+                if total > ARCHIVE_MAX:
+                    raise HTTPException(413, "mission files are too large to zip")
+                z.write(root / f["path"], f["path"])
+        return Response(buf.getvalue(), media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{mission_id}.zip"'})
+
     # ---------------------------------------------------------- approvals
     def approval_out(r: dict) -> dict:
         return {"id": r["id"], "agent_id": r["agent_id"], "task_id": r["task_id"], "tool": r["tool"],
@@ -962,11 +1043,7 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
         a = own(c, db.agents, ctx, agent_id, "agent")
         return {"files": list_workspace(workspace_of(a), WORKSPACE_LIST_MAX)}
 
-    @app.get("/api/agents/{agent_id}/workspace/file")
-    async def workspace_file(agent_id: str, path: str, request: Request, ctx: Ctx = Depends(auth)):
-        c = get_core(request)
-        a = own(c, db.agents, ctx, agent_id, "agent")
-        ws = workspace_of(a)
+    def read_text_file(ws: Path, path: str):
         not_found = HTTPException(404, "file not found")
         if not ws.is_dir() or "\x00" in path:
             raise not_found
@@ -991,6 +1068,12 @@ def create_app(settings: Settings | None = None, core: Core | None = None) -> Fa
             return JSONResponse({"detail": "binary file"}, status_code=415)
         rel = target.relative_to(ws.resolve()).as_posix()
         return {"path": rel, "content": content}
+
+    @app.get("/api/agents/{agent_id}/workspace/file")
+    async def workspace_file(agent_id: str, path: str, request: Request, ctx: Ctx = Depends(auth)):
+        c = get_core(request)
+        a = own(c, db.agents, ctx, agent_id, "agent")
+        return read_text_file(workspace_of(a), path)
 
     @app.get("/api/memory")
     async def memory(request: Request, role: str, q: str = "", ctx: Ctx = Depends(auth)):

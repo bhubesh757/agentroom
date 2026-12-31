@@ -132,6 +132,7 @@ export interface Me {
   org: Org;
   plan: string;
   limits: PlanLimits;
+  server_keys?: string[];
   usage_today_usd: number;
 }
 export interface Plan {
@@ -201,6 +202,26 @@ export interface ApiKey {
   name: string;
   provider: string;
   base_url?: string;
+}
+export interface MissionStep {
+  title: string;
+  description?: string;
+  agent_id: string;
+  depends_on: number[];
+  task_id?: string | null;
+  status: string;
+  result?: string | null;
+  error?: string | null;
+}
+export interface Mission {
+  id: string;
+  title: string;
+  goal: string;
+  agent_ids: string[];
+  status: string;
+  summary?: string | null;
+  error?: string | null;
+  steps: MissionStep[];
 }
 export interface Task {
   id: string;
@@ -303,9 +324,20 @@ export const api = {
   connectors: async () => list<Connector>(await request<unknown>('/api/catalog/connectors'), 'connectors'),
   addConnector: (b: { name: string; kind: string; token: string }) => request<Connector>('/api/catalog/connectors', { body: b }),
   keys: async () => list<ApiKey>(await request<unknown>('/api/keys'), 'keys'),
-  addKey: (b: { name: string; provider: string; base_url: string; api_key: string }) => request<ApiKey>('/api/keys', { body: b }),
+  addKey: (b: { name: string; provider: string; base_url: string | null; api_key: string }) => request<ApiKey>('/api/keys', { body: b }),
   tasks: async () => list<Task>(await request<unknown>('/api/tasks'), 'tasks'),
   createTask: (b: { title: string; description: string; assignees: string[] }) => request<Task>('/api/tasks', { body: b }),
+  missions: async () => list<Mission>(await request<unknown>('/api/missions'), 'missions'),
+  createMission: (b: { goal: string; title?: string; agent_ids: string[] }) => request<Mission>('/api/missions', { body: b }),
+  cancelMission: (id: string) => request<Mission>(`/api/missions/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  missionFiles: async (id: string) => list<WorkspaceFile>(await request<unknown>(`/api/missions/${encodeURIComponent(id)}/files`), 'files'),
+  missionFile: (id: string, path: string) =>
+    request<{ path: string; content: string }>(`/api/missions/${encodeURIComponent(id)}/files/content?path=${encodeURIComponent(path)}`),
+  missionArchive: async (id: string): Promise<Blob> => {
+    const res = await fetch(`${CORE_URL}/api/missions/${encodeURIComponent(id)}/archive`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } });
+    if (!res.ok) throw new ApiError(res.status, `download failed (${res.status})`);
+    return res.blob();
+  },
   approvals: async (status = 'pending') =>
     list<Approval>(await request<unknown>(`/api/approvals?status=${encodeURIComponent(status)}`), 'approvals'),
   decide: (id: string, decision: ApprovalDecision) =>

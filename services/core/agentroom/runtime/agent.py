@@ -15,12 +15,26 @@ from .. import db
 from .gateway_client import GatewayError
 from .guard import preview
 from .mcp_client import McpError, McpStdioClient
+from .missions import workspace_for
 from .tools import BUILTIN_TOOLS, run_builtin, safe_env
 
 log = logging.getLogger("agentroom.runtime")
 
 MAX_STEPS = 8
 MAX_TOKENS = 512
+# Hosted models write whole files (and Gemini/GPT "thinking" counts against the limit).
+MAX_TOKENS_BY_PROVIDER = {"gemini": 16384, "openai": 8192}
+MISSION_MIN_TOKENS = 2048
+MISSION_MAX_STEPS = 20
+MISSION_TOOLS = ("list_files", "read_file", "write_file", "search")
+TOOL_OUTPUT_CHARS = 2000
+MISSION_OUTPUT_CHARS = 16000
+_RETRY_STATUS = re.compile(r"upstream HTTP (429|500|502|503|504)\b|upstream timeout")
+
+
+def max_tokens_for(provider: str, mission: bool = False) -> int:
+    n = MAX_TOKENS_BY_PROVIDER.get(provider, MAX_TOKENS)
+    return max(n, MISSION_MIN_TOKENS) if mission else n
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S)
 
 
@@ -199,10 +213,10 @@ class AgentRuntime:
                     avail[f"{server}.{n}"] = ("mcp", server, n, entry["command"])
         return avail
 
-    def _llm_payload(self, agent: dict, messages: list[dict]) -> dict:
+    def _llm_payload(self, agent: dict, messages: list[dict], mission: bool = False) -> dict:
         llm = agent["llm"]
         payload = {"tenant_id": self.tenant_id, "agent_id": self.agent_id, "provider": llm["provider"],
-                   "model": llm.get("model", ""), "messages": messages, "max_tokens": MAX_TOKENS,
+                   "model": llm.get("model", ""), "messages": messages, "max_tokens": max_tokens_for(llm["provider"], mission),
                    "cap_usd_per_day": agent["limits"].get("max_cost_usd_per_day")}
         key = self.core.decrypt_key(self.tenant_id, llm.get("key_id"))
         if key:
@@ -216,13 +230,17 @@ class AgentRuntime:
             payload["fallback"] = fallback
         return payload
 
-    async def chat(self, agent: dict, messages: list[dict]) -> dict | None:
+    async def chat(self, agent: dict, messages: list[dict], max_tokens: int | None = None,
+                   mission: bool = False) -> dict | None:
         """One guarded model call. Emits llm.call or llm.refused. Returns the reply or None if refused."""
         guard = self.m.guard
         refusal = await guard.precheck(agent)
         if refusal is None:
             try:
-                resp = await self.core.gateway.chat(self._llm_payload(agent, messages))
+                payload = self._llm_payload(agent, messages, mission)
+                if max_tokens:
+                    payload["max_tokens"] = max_tokens
+                resp = await self._call_with_backoff(payload)
             except GatewayError as exc:
                 b = exc.body
                 if exc.is_cost_cap:
@@ -242,6 +260,17 @@ class AgentRuntime:
         self._last_refusal = refusal
         return None
 
+    async def _call_with_backoff(self, payload: dict) -> dict:
+        """Hosted free tiers rate-limit: wait and retry on 429 / 5xx from the provider."""
+        for delay in self.core.settings.llm_retry_delays:
+            try:
+                return await self.core.gateway.chat(payload)
+            except GatewayError as exc:
+                if exc.is_cost_cap or not _RETRY_STATUS.search(str(exc.body.get("detail") or "")):
+                    raise
+                await asyncio.sleep(delay)
+        return await self.core.gateway.chat(payload)
+
     async def run_task(self, task_id: str) -> None:
         core = self.core
         task = core.one(db.tasks, id=task_id, tenant_id=self.tenant_id)
@@ -257,20 +286,30 @@ class AgentRuntime:
                                             f"{task['title']}\n{task['description']}")
         messages = [{"role": "system", "content": ""},
                     {"role": "user", "content": f"TASK: {task['title']}\n{task['description']}".strip()}]
-        env = safe_env(Path(agent["workspace"]), {
+        mission_id = task.get("mission_id")
+        workspace = (workspace_for(core.settings, self.tenant_id, mission_id) if mission_id
+                     else Path(agent["workspace"]))
+        env = safe_env(workspace, {
             "AGENTROOM_CONNECTOR_" + re.sub(r"[^A-Z0-9]", "_", n.upper()): tok
             for n, tok in core.connector_tokens(self.agent_id).items()})
-        mcp = McpSessions(Path(agent["workspace"]), env)
+        mcp = McpSessions(workspace, env)
         cancelled = False
         try:
-            retried = False
-            for _ in range(MAX_STEPS):
+            invalid = 0
+            max_steps = MISSION_MAX_STEPS if mission_id else MAX_STEPS
+            for _ in range(max_steps):
+                if mission_id and (core.one(db.missions, id=mission_id) or {}).get("status") == "cancelled":
+                    self._fail(task_id, "mission cancelled")
+                    return
                 agent = core.agent(self.agent_id)  # PATCHes take effect on the next thinking step
                 tools = await self._resolve_tools(agent, mcp)
+                if mission_id:  # the shared mission folder is what the team builds in
+                    for name in MISSION_TOOLS:
+                        tools.setdefault(name, ("builtin", name))
                 messages[0]["content"] = build_system_prompt(agent, list(tools), self._skills(agent["skills"]),
                                                              memories)
                 self.m.set_state(self.agent_id, "thinking", f"task {task_id}")
-                resp = await self.chat(agent, messages)
+                resp = await self.chat(agent, messages, mission=bool(mission_id))
                 if resp is None:
                     reason, detail = self._last_refusal
                     msg = {"cost_cap": "daily cost cap reached", "plan": "not allowed by the plan",
@@ -281,10 +320,10 @@ class AgentRuntime:
                 messages.append({"role": "assistant", "content": content})
                 reply = parse_reply(content)
                 if reply is None:
-                    if retried:
-                        self._fail(task_id, "model reply was not one JSON object (after one retry)")
+                    invalid += 1
+                    if invalid > (3 if mission_id else 1):
+                        self._fail(task_id, "model reply was not one JSON object (after retrying)")
                         return
-                    retried = True
                     messages.append({"role": "user", "content": "Your reply was not valid. Reply with exactly one "
                                                                 "JSON object as instructed."})
                     continue
@@ -298,10 +337,11 @@ class AgentRuntime:
                     await core.memory.save(self.tenant_id, agent["role_key"], self.agent_id, "task",
                                            f"Task '{task['title']}': {result}")
                     return
-                ok, output = await self._use_tool(agent, task_id, reply["tool"], reply.get("args") or {}, tools, mcp)
+                ok, output = await self._use_tool(agent, task_id, reply["tool"], reply.get("args") or {}, tools, mcp,
+                                                  workspace)
                 messages.append({"role": "user",
-                                 "content": f"TOOL_RESULT {reply['tool']} ok={str(ok).lower()}:\n{output[:2000]}"})
-            self._fail(task_id, f"step limit ({MAX_STEPS}) reached")
+                                 "content": f"TOOL_RESULT {reply['tool']} ok={str(ok).lower()}:\n{output[:MISSION_OUTPUT_CHARS if mission_id else TOOL_OUTPUT_CHARS]}"})
+            self._fail(task_id, f"step limit ({max_steps}) reached")
         except asyncio.CancelledError:
             cancelled = True
             raise
@@ -312,7 +352,7 @@ class AgentRuntime:
                 self.m.set_state(self.agent_id, "idle", f"task {task_id} finished")
 
     async def _use_tool(self, agent: dict, task_id: str, tool: str, args: dict, tools: dict,
-                        mcp: McpSessions) -> tuple[bool, str]:
+                        mcp: McpSessions, workspace: Path) -> tuple[bool, str]:
         self.m.set_state(self.agent_id, "acting", f"tool {tool}")
         self._emit(agent, "tool.call", {"tool": tool, "args_preview": preview(args)})
         if tool not in tools:
@@ -329,7 +369,7 @@ class AgentRuntime:
                 spec = tools[tool]
                 try:
                     if spec[0] == "builtin":
-                        ok, out = await run_builtin(tool, args, Path(agent["workspace"]))
+                        ok, out = await run_builtin(tool, args, workspace)
                     else:
                         client = await mcp.client(spec[1], spec[3])
                         ok, out = await client.call_tool(spec[2], args)

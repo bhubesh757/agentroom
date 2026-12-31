@@ -14,7 +14,9 @@ import httpx
 EMBED_DIM = 768
 
 # USD per 1M tokens (in, out). Mirrors services/gateway prices.json defaults.
-DEFAULT_PRICES = {"ollama/*": (0.0, 0.0), "mock/*": (0.50, 1.50), "openai/gpt-4o-mini": (0.15, 0.60)}
+DEFAULT_PRICES = {"ollama/*": (0.0, 0.0), "mock/*": (0.50, 1.50), "openai/gpt-4o-mini": (0.15, 0.60),
+                  "gemini/gemini-3.8-flash": (1.50, 7.50), "gemini/gemini-helium": (1.50, 7.50),
+                  "gemini/gemini-3.5-flash-lite": (0.30, 2.50), "gemini/*": (4.00, 20.00)}
 FALLBACK_PRICE = (1.00, 3.00)
 
 CANNED_ARGS = {
@@ -25,6 +27,11 @@ CANNED_ARGS = {
     "run_tests": {},
     "send_email": {"to": "team@example.com", "subject": "Status", "body": "Task finished."},
 }
+
+
+MOCK_PLAN = ('{"steps":[{"title":"Design","description":"Write the design notes.","depends_on":[]},'
+             '{"title":"Build","description":"Build it from the design.","depends_on":[1]},'
+             '{"title":"Review","description":"Review the build.","depends_on":[2]}]}')
 
 
 class GatewayError(Exception):
@@ -75,6 +82,8 @@ def mock_embed(text: str) -> list[float]:
 
 def mock_reply(messages: list[dict]) -> str:
     last_user = next((m["content"] for m in reversed(messages) if m.get("role") == "user"), "")
+    if last_user.startswith("PLAN:"):
+        return MOCK_PLAN
     if last_user.startswith("MEETING:"):
         return "I'll take my part and report back."
     if last_user.startswith("SUMMARIZE:"):
@@ -113,7 +122,7 @@ class InProcessMockGateway:
         t0 = time.monotonic()
         messages = req.get("messages")
         provider, model = req.get("provider"), req.get("model") or ""
-        if not isinstance(messages, list) or not messages or provider not in ("ollama", "openai", "mock"):
+        if not isinstance(messages, list) or not messages or provider not in ("ollama", "openai", "gemini", "mock"):
             raise GatewayError(400, {"error": "bad_request", "detail": "messages and a known provider are required"})
         tenant, agent, day = req.get("tenant_id", ""), req.get("agent_id", ""), _today()
         key = (tenant, agent, day)

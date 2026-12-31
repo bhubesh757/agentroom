@@ -51,6 +51,8 @@ services:
       GATEWAY_SECRET: ${GATEWAY_SECRET:?set GATEWAY_SECRET in .env}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       GATEWAY_LEDGER_PATH: /data/ledger.json
+      # optional server-wide Gemini key; a key added in the app's Settings works without it
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -95,6 +97,8 @@ services:
       # what the browser uses for the WebSocket (published on loopback below)
       RELAY_PUBLIC_URL: ${RELAY_PUBLIC_URL:-ws://127.0.0.1:8401}
       WEB_DIST: /srv/web
+      # "1" when GEMINI_API_KEY is set in .env (only the flag reaches the core, never the key)
+      AGENTROOM_GEMINI_SERVER_KEY: ${GEMINI_API_KEY:+1}
       WORKSPACE_ROOT: /data/workspaces
     volumes:
       - coredata:/data

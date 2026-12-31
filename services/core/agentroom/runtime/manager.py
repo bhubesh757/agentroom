@@ -10,6 +10,7 @@ from .. import db
 from .agent import AgentRuntime
 from .guard import Guard
 from .meetings import run_meeting
+from .missions import MissionRunner
 
 log = logging.getLogger("agentroom.runtime")
 
@@ -22,6 +23,7 @@ class RuntimeManager:
         self.guard = Guard(core)
         self.agents: dict[str, AgentRuntime] = {}
         self._bg: set[asyncio.Task] = set()
+        self.missions = MissionRunner(self)
 
     # ---- events helpers
     def set_state(self, agent_id: str, to: str, reason: str) -> None:
@@ -74,7 +76,10 @@ class RuntimeManager:
             core.update(db.tasks, t.id, status="failed", error="interrupted: core restarted", updated_at=db.utcnow())
             core.bus.append(t.tenant_id, "task.failed", {"task_id": t.id, "error": "interrupted: core restarted"},
                             lead, agent["office_id"] if agent else None)
+        self.missions.recover()
         for t in queued:
+            if t.mission_id:
+                continue
             if t.assignees and t.assignees[0] in self.agents:
                 self.agents[t.assignees[0]].enqueue(t.id)
 
@@ -149,12 +154,13 @@ class RuntimeManager:
         self.spawn(kickoff_then_work())
 
     def create_task(self, tenant_id: str, office_id: str | None, title: str, description: str,
-                    assignees: list[str]) -> dict:
+                    assignees: list[str], mission_id: str | None = None) -> dict:
         """Insert a queued task, emit task.created (agent_id = lead) and hand it to the runtime."""
         tid = db.new_id("t")
         with self.core.engine.begin() as conn:
             conn.execute(insert(db.tasks).values(id=tid, tenant_id=tenant_id, office_id=office_id, title=title,
                                                  description=description, assignees=assignees, status="queued",
+                                                 mission_id=mission_id,
                                                  created_at=db.utcnow()))
         self.core.bus.append(tenant_id, "task.created", {"task_id": tid, "title": title, "assignees": assignees},
                              assignees[0], office_id)

@@ -185,7 +185,7 @@ type capResp struct {
 
 func (s *Server) validTarget(prefix string, t target) error {
 	if _, ok := s.Providers[t.Provider]; !ok {
-		return fmt.Errorf("%sprovider must be ollama, openai or mock", prefix)
+		return fmt.Errorf("%sprovider must be ollama, openai, gemini or mock", prefix)
 	}
 	if t.Model == "" || len(t.Model) > 256 {
 		return fmt.Errorf("%smodel is required", prefix)
@@ -374,7 +374,7 @@ func (s *Server) embed(w http.ResponseWriter, r *http.Request) {
 	}
 	p, ok := s.Providers[e.Provider]
 	if !ok {
-		writeErr(w, 400, "bad_request", "provider must be ollama, openai or mock")
+		writeErr(w, 400, "bad_request", "provider must be ollama, openai, gemini or mock")
 		return
 	}
 	if e.Model == "" && e.Provider != "mock" {

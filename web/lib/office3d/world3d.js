@@ -73,6 +73,8 @@ export function createOfficeWorld(floor, opts = {}) {
     return { el, obj };
   }
 
+  const show = (l, on) => { l.obj.visible = on; l.el.style.display = on ? '' : 'none'; };
+
   // ---------- his room shell ----------
   box(18.15, 0.5, 11.85, 0, -0.27, 0, standard('#262a34', 0.65, 0.36), 0.14, content, true, true);
   box(17.75, 0.18, 11.45, 0, 0.055, 0, standard('#20242d', 0.85, 0.03), 0.08, content, false, true);
@@ -199,6 +201,46 @@ export function createOfficeWorld(floor, opts = {}) {
   }
   makePlant(-7.55, -4.1, 0.92); makePlant(7.5, -3.85, 0.84); makePlant(-7.5, 4.4, 0.9); makePlant(7.5, 4.35, 0.95);
 
+  // ---------- skyline behind the glass wall ----------
+  const towerMat = standard('#1b2033', 0.8, 0.2), lit = [basic('#f4c98a'), basic('#8fb4ff'), basic('#6ce3bb')];
+  for (let i = 0; i < 22; i++) {
+    const w = 0.7 + ((i * 7) % 5) * 0.16, h = 1.8 + ((i * 13) % 11) * 0.42, x = -11 + i * 1.04, z = -7.4 - ((i * 5) % 4) * 0.55;
+    box(w, h, 0.6, x, h / 2 - 0.5, z, towerMat, 0, content, false, false);
+    for (let j = 0; j < Math.floor(h / 0.5); j++) {
+      if ((i + j * 3) % 4 === 0) continue;
+      box(w * 0.55, 0.08, 0.02, x, -0.2 + j * 0.45, z + 0.31, lit[(i + j) % 3], 0, content, false, false);
+    }
+  }
+
+  // ---------- hologram over the meeting table ----------
+  const holo = new THREE.Group();
+  holo.position.set(layout.meeting.table.x, 1.75, layout.meeting.table.z);
+  content.add(holo);
+  const holoMat = basic('#8fb4ff', { wireframe: true, transparent: true, opacity: 0.4, depthWrite: false });
+  const globe = new THREE.Mesh(cachedGeo('globe', () => new THREE.IcosahedronGeometry(0.4, 1)), holoMat);
+  holo.add(globe);
+  const holoCore = new THREE.Mesh(cachedGeo('holocore', () => new THREE.OctahedronGeometry(0.15)), basic('#c2b3ff', { transparent: true, opacity: 0.9 }));
+  holo.add(holoCore);
+  const orbits = [0.58, 0.72].map((r, i) => {
+    const o = new THREE.Mesh(cachedGeo(`orbit${i}`, () => new THREE.TorusGeometry(r, 0.008, 6, 64)), basic(i ? '#6ce3bb' : '#9b84f4', { transparent: true, opacity: 0.55, depthWrite: false }));
+    o.rotation.x = Math.PI / 2 + (i ? -0.45 : 0.45);
+    holo.add(o);
+    return o;
+  });
+  const beam = new THREE.Mesh(cachedGeo('beam', () => new THREE.CylinderGeometry(0.5, 0.12, 1.0, 24, 1, true)), basic('#8870ff', { transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }));
+  beam.position.y = -0.55;
+  holo.add(beam);
+
+  // ---------- data motes rising from desks that are working ----------
+  const moteMat = basic('#9fd4ff', { transparent: true, opacity: 0.85, depthWrite: false });
+  const motes = desks.map((d) => {
+    const g = new THREE.Group();
+    g.visible = false;
+    d.group.add(g);
+    for (let k = 0; k < 10; k++) box(0.035, 0.035, 0.035, ((k * 37) % 11) / 16 - 0.32, 1.45, -0.25, moteMat, 0, g, false, false);
+    return g;
+  });
+
   // ---------- robots ----------
   const robots = new Map();
   let selectedId = null;
@@ -239,7 +281,7 @@ export function createOfficeWorld(floor, opts = {}) {
     if (tag) tag.el.querySelector('span').textContent = agent.first;
     const alertTag = label('agent-alert', '<button type="button">Needs approval</button>', 0, 2.02, 0, group);
     if (alertTag) {
-      alertTag.el.style.display = 'none';
+      show(alertTag, false);
       alertTag.el.style.pointerEvents = 'auto';
       alertTag.el.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); opts.onApproval?.(agent.id); });
     }
@@ -268,7 +310,7 @@ export function createOfficeWorld(floor, opts = {}) {
       rec.tag.el.className = `agent-tag ${agent.status}${selectedId === agent.id ? ' selected' : ''}`;
       rec.tag.el.querySelector('span').textContent = agent.first;
     }
-    if (rec.alertTag) rec.alertTag.el.style.display = agent.state === 'blocked' ? '' : 'none';
+    if (rec.alertTag) show(rec.alertTag, agent.state === 'blocked');
   }
 
   function disposeRobot(rec) {
@@ -281,7 +323,7 @@ export function createOfficeWorld(floor, opts = {}) {
 
   function refreshDesks() {
     const used = new Set([...robots.values()].filter((r) => !r.removing).map((r) => r.agent.slot));
-    for (const d of desks) if (d.hire) d.hire.el.style.display = used.has(d.slot) ? 'none' : '';
+    for (const d of desks) if (d.hire) show(d.hire, !used.has(d.slot));
   }
 
   /**
@@ -318,7 +360,7 @@ export function createOfficeWorld(floor, opts = {}) {
       rec.removing = true;
       setPath(rec, moveRoute(floor, rec.spot, { kind: 'door' }), false);
       rec.spot = { kind: 'door' }; rec.spotKey = 'door';
-      if (rec.alertTag) rec.alertTag.el.style.display = 'none';
+      if (rec.alertTag) show(rec.alertTag, false);
     }
     refreshDesks();
   }
@@ -389,6 +431,18 @@ export function createOfficeWorld(floor, opts = {}) {
         if (rec.fade <= 0) { disposeRobot(rec); refreshDesks(); }
       }
     }
+    const busy = [...robots.values()].some((r) => !r.removing && (r.agent.state === 'thinking' || r.agent.state === 'acting'));
+    globe.rotation.y += dt * (busy ? 1.4 : 0.35);
+    holoCore.rotation.y -= dt * 2;
+    holoCore.scale.setScalar(busy ? 1.15 + Math.sin(clock * 5) * 0.2 : 1);
+    holoMat.opacity = busy ? 0.7 : 0.35;
+    orbits[0].rotation.z += dt * (busy ? 1.6 : 0.4);
+    orbits[1].rotation.z -= dt * (busy ? 1.1 : 0.25);
+    holo.position.y = 1.75 + Math.sin(clock * 1.2) * 0.06;
+    motes.forEach((g, slot) => {
+      g.visible = typingSlots.has(slot);
+      if (g.visible) g.children.forEach((m, k) => { m.position.y = 1.4 + ((clock * 0.6 + k * 0.137) % 1) * 1.1; m.rotation.y += dt * 3; });
+    });
     for (const d of desks) d.screenMat.emissiveIntensity = typingSlots.has(d.slot) ? 1.9 + Math.sin(clock * 12) * 0.25 : 0.8;
   }
 

@@ -249,3 +249,26 @@ textarea.field{height:auto;padding:8px 9px}
 .auth-switch:hover{color:#c6b9ff}
 @media(max-width:1150px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-arrow{display:none}.meetings-split{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.nav-floors{display:none}.form-grid{grid-template-columns:1fr}.form-grid .span-2{grid-column:auto}.files-split{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}.data-table{display:block;overflow-x:auto}.replay-bar{flex-wrap:wrap}.metrics-grid.three{grid-template-columns:1fr}}
+
+/* missions */
+.mission-stage{position:relative;height:420px;border:1px solid #2a2d3a;border-radius:8px;overflow:hidden;background:#0d1017}
+.mission-tag{padding:3px 7px;border:1px solid #343a4c;border-radius:5px;background:rgba(14,17,26,.88);color:#c9ccd8;font:600 8px var(--sans);white-space:nowrap}
+.mission-tag.running{border-color:#9b84f4;color:#e2daff;box-shadow:0 0 10px #9b84f455}
+.mission-tag.done{border-color:#2f6b57;color:#9ff0d0}
+.mission-tag.failed{border-color:#7a3040;color:#ffb3c1}
+.mission-tag.selected{box-shadow:0 0 0 2px #a28bff}
+.mission-tag.goal{font:600 8px var(--mono);letter-spacing:1px;color:#b8a8ff}
+.step-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.step-list button{width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #262a35;border-radius:5px;background:#151821;color:#d5d7df;font-size:9px;text-align:left}
+.step-list button.on{border-color:#4f4378;background:#211d32}
+.step-list b{flex:1;font-weight:600}
+.step-list small{color:#7d8390;font-size:8px}
+.task-status.waiting,.task-status.queued{background:#22252f;color:#a3a7b2}
+.step-detail{margin-top:8px;font-size:9px;color:#b4b7c2;line-height:1.6}
+.file-list{list-style:none;margin:6px 0 0;padding:0}
+.file-list li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #1f222b}
+.file-list em{margin-left:auto;font:500 7px var(--mono);font-style:normal;color:#6f7583}
+.file-view{max-height:340px;overflow:auto;margin:8px 0 0;padding:10px;border:1px solid #262a35;border-radius:6px;background:#0f1218;color:#c9ccd8;font:400 9px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word}
+.link-button{padding:0;border:0;background:none;color:#b8a8ff;font-size:9px;text-decoration:underline;cursor:pointer}
+.preview-frame{width:100%;height:min(70vh,560px);margin-top:10px;border:1px solid #343844;border-radius:6px;background:#fff}
+.key-form{display:flex;flex-direction:column;gap:2px}
