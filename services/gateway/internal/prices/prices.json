@@ -2,5 +2,9 @@
   "ollama/*": {"in": 0, "out": 0},
   "mock/*": {"in": 0.50, "out": 1.50},
   "openai/gpt-4o-mini": {"in": 0.15, "out": 0.60},
+  "gemini/gemini-3.8-flash": {"in": 1.50, "out": 7.50},
+  "gemini/gemini-helium": {"in": 1.50, "out": 7.50},
+  "gemini/gemini-3.5-flash-lite": {"in": 0.30, "out": 2.50},
+  "gemini/*": {"in": 4.00, "out": 20.00},
   "*": {"in": 1.00, "out": 3.00}
 }

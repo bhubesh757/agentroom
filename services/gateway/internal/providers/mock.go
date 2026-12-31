@@ -14,6 +14,11 @@ type Mock struct{}
 // MeetingReply is the mock's answer to any MEETING: turn.
 const MeetingReply = "I'll take my part and report back."
 
+// PlanReply is the mock's answer to any PLAN: turn (a mission plan).
+const PlanReply = `{"steps":[{"title":"Design","description":"Write the design notes.","depends_on":[]},` +
+	`{"title":"Build","description":"Build it from the design.","depends_on":[1]},` +
+	`{"title":"Review","description":"Review the build.","depends_on":[2]}]}`
+
 // Canned holds the mock's tool arguments (raw JSON, key order as written).
 var Canned = map[string]string{
 	"write_file": `{"path":"hello.py","content":"def add(a, b):\n    return a + b\n"}`,
@@ -77,6 +82,8 @@ func (Mock) Reply(msgs []Message) string {
 		}
 	}
 	switch {
+	case strings.HasPrefix(last, "PLAN:"):
+		return PlanReply
 	case strings.HasPrefix(last, "MEETING:"):
 		return MeetingReply
 	case strings.HasPrefix(last, "SUMMARIZE:"):

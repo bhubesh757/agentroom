@@ -1,5 +1,9 @@
 # AgentRoom: what was tested (build sandbox, not on nova)
 
+## v1.2 (2026-12-31): Missions, Gemini, more 3D
+
+Tested on nova (Ubuntu, Docker) and the Mac: core pytest, gateway `go test -race`, web vitest and typecheck, and a full-stack mission on the mock provider. A real Gemini call is covered only by a unit test against a fake server until a key has been added.
+
 ## v1.1 (2026-12-25 16:47 UTC): Bhubesh's 3D frontend connected end to end
 549 passed, 0 failed, 4 skipped (the skips are live checks that ran in another suite). Page: docs/test-report.html.
 

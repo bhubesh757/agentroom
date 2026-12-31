@@ -36,6 +36,8 @@ class Settings:
     cors_origins: tuple[str, ...] = ("http://127.0.0.1:3000", "http://localhost:3000")
     allow_mcp_stdio: bool = False           # tenant-registered commands run on this host
     allow_plan_switch: bool = True          # POST /api/org/plan (dev/admin switch; no billing in v1)
+    gemini_server_key: bool = False         # the gateway holds GEMINI_API_KEY, so agents need no key_id
+    llm_retry_delays: tuple[float, ...] = (5.0, 20.0, 45.0)  # backoff on provider 429 / 503
     embed_provider: str = "mock"
     embed_model: str = "nomic-embed-text"
     approval_poll_s: float = 1.0
@@ -76,6 +78,7 @@ class Settings:
             cors_origins=tuple(o.strip() for o in cors.split(",") if o.strip()) if cors else cls.cors_origins,
             allow_mcp_stdio=_bool(e.get("AGENTROOM_ALLOW_MCP_STDIO")) or dev,
             allow_plan_switch=_bool(e.get("AGENTROOM_ALLOW_PLAN_SWITCH", "1")),
+            gemini_server_key=_bool(e.get("AGENTROOM_GEMINI_SERVER_KEY")),
             embed_provider=e.get("EMBED_PROVIDER", cls.embed_provider),
             embed_model=e.get("EMBED_MODEL", cls.embed_model),
         )

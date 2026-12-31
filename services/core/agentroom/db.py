@@ -158,7 +158,24 @@ tasks = Table(
     Column("description", Text, nullable=False, default=""),
     Column("assignees", Json, nullable=False),
     Column("status", String(16), nullable=False, default="queued"),  # queued|running|done|failed
+    Column("mission_id", String(32), nullable=True),
     Column("result", Text, nullable=True),
+    Column("error", Text, nullable=True),
+    _ts(),
+    Column("updated_at", DateTime(timezone=True), nullable=True),
+)
+
+missions = Table(
+    "missions", metadata,
+    Column("id", String(32), primary_key=True),
+    Column("tenant_id", String(32), ForeignKey("orgs.id"), nullable=False, index=True),
+    Column("office_id", String(32), nullable=True),
+    Column("title", String(300), nullable=False),
+    Column("goal", Text, nullable=False),
+    Column("agent_ids", Json, nullable=False),       # first one plans
+    Column("plan", Json, nullable=False),            # [{title, description, agent_id, depends_on, task_id}]
+    Column("status", String(16), nullable=False, default="planning"),  # planning|running|done|failed|cancelled
+    Column("summary", Text, nullable=True),
     Column("error", Text, nullable=True),
     _ts(),
     Column("updated_at", DateTime(timezone=True), nullable=True),
@@ -299,6 +316,7 @@ def make_engine(url: str) -> Engine:
 _ADDED_COLUMNS = (
     ("users", "role", "VARCHAR(16) NOT NULL DEFAULT 'owner'"),
     ("floors", "position", "INTEGER NOT NULL DEFAULT 0"),
+    ("tasks", "mission_id", "VARCHAR(32)"),
 )
 _ADDED_INDEXES = (
     "CREATE INDEX IF NOT EXISTS ix_events_tenant_type_agent ON events (tenant_id, type, agent_id)",

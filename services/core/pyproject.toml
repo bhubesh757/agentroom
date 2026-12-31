@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentroom-core"
-version = "1.0.0"
+version = "1.2.0"
 description = "AgentRoom v1 core: control-plane API and agent runtime"
 requires-python = ">=3.11"
 dependencies = [

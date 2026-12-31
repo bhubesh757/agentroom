@@ -74,6 +74,8 @@ func IsRetryable(err error) bool {
 type Config struct {
 	OllamaURL    string
 	OpenAIURL    string
+	GeminiURL    string
+	GeminiAPIKey string        // server-wide key, used only for the default Gemini URL
 	ChatTimeout  time.Duration // per upstream chat call (default 120 s)
 	EmbedTimeout time.Duration // per upstream embed call (default 60 s)
 	Transport    http.RoundTripper
@@ -82,7 +84,10 @@ type Config struct {
 // Registry maps provider names to adapters.
 type Registry map[string]Provider
 
-// NewRegistry builds the three providers.
+// GeminiDefaultURL is Google's OpenAI-compatible endpoint.
+const GeminiDefaultURL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+// NewRegistry builds the providers.
 func NewRegistry(c Config) Registry {
 	if c.ChatTimeout == 0 {
 		c.ChatTimeout = 120 * time.Second
@@ -95,6 +100,9 @@ func NewRegistry(c Config) Registry {
 	}
 	if c.OpenAIURL == "" {
 		c.OpenAIURL = "https://api.openai.com/v1"
+	}
+	if c.GeminiURL == "" {
+		c.GeminiURL = GeminiDefaultURL
 	}
 	tr := c.Transport
 	if tr == nil {
@@ -112,6 +120,7 @@ func NewRegistry(c Config) Registry {
 	return Registry{
 		"ollama": &Ollama{httpBase: base, DefaultURL: c.OllamaURL},
 		"openai": &OpenAI{httpBase: base, DefaultURL: c.OpenAIURL},
+		"gemini": &OpenAI{httpBase: base, DefaultURL: c.GeminiURL, DefaultKey: c.GeminiAPIKey, Effort: "low"},
 		"mock":   Mock{},
 	}
 }

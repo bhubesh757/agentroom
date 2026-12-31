@@ -112,6 +112,7 @@ CREATE TABLE tasks (
 	description TEXT NOT NULL, 
 	assignees JSONB NOT NULL, 
 	status VARCHAR(16) NOT NULL, 
+	mission_id VARCHAR(32), 
 	result TEXT, 
 	error TEXT, 
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
@@ -120,6 +121,24 @@ CREATE TABLE tasks (
 	FOREIGN KEY(tenant_id) REFERENCES orgs (id)
 );
 CREATE INDEX ix_tasks_tenant_id ON tasks (tenant_id);
+
+CREATE TABLE missions (
+	id VARCHAR(32) NOT NULL, 
+	tenant_id VARCHAR(32) NOT NULL, 
+	office_id VARCHAR(32), 
+	title VARCHAR(300) NOT NULL, 
+	goal TEXT NOT NULL, 
+	agent_ids JSONB NOT NULL, 
+	plan JSONB NOT NULL, 
+	status VARCHAR(16) NOT NULL, 
+	summary TEXT, 
+	error TEXT, 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	updated_at TIMESTAMP WITH TIME ZONE, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(tenant_id) REFERENCES orgs (id)
+);
+CREATE INDEX ix_missions_tenant_id ON missions (tenant_id);
 
 CREATE TABLE tools_catalog (
 	id VARCHAR(32) NOT NULL, 

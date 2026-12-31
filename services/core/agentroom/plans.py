@@ -4,11 +4,11 @@ from __future__ import annotations
 from fastapi import HTTPException
 
 PLANS: dict[str, dict] = {
-    "solo": {"offices": 1, "agents": 3, "providers": ["ollama", "mock"], "connectors": False,
+    "solo": {"offices": 1, "agents": 3, "providers": ["ollama", "mock", "gemini"], "connectors": False,
              "byo_keys": False, "shared_catalogs": False, "audit_export": False, "sso": False},
-    "pro": {"offices": 3, "agents": 15, "providers": ["ollama", "mock", "openai"], "connectors": True,
+    "pro": {"offices": 3, "agents": 15, "providers": ["ollama", "mock", "openai", "gemini"], "connectors": True,
             "byo_keys": True, "shared_catalogs": False, "audit_export": False, "sso": False},
-    "team": {"offices": 10, "agents": 100, "providers": ["ollama", "mock", "openai"], "connectors": True,
+    "team": {"offices": 10, "agents": 100, "providers": ["ollama", "mock", "openai", "gemini"], "connectors": True,
              "byo_keys": True, "shared_catalogs": True, "audit_export": True, "sso": "stub"},
 }
 

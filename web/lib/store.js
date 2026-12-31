@@ -9,13 +9,14 @@ import { applyCues, mapEvent, noticeFor } from './office/spec-events.js';
 import { agentsFromWorld, approvalsFromWorld, computeOverview, mergeAgents, meetingsFromWorld, tasksFromWorld } from './adapters.js';
 import { createReplayController, replayNow } from './replay.js';
 
-export const SNAPSHOT_KEYS = ['me', 'overview', 'agents', 'offices', 'tasks', 'approvals', 'meetings', 'usage'];
+export const SNAPSHOT_KEYS = ['me', 'overview', 'agents', 'offices', 'tasks', 'approvals', 'meetings', 'usage', 'missions'];
 export const RECENT_LIMIT = 1500;
 export const NOTICE_LIMIT = 4;
 
 /** Which REST snapshots go stale after an event of this type. */
 export function refreshKeysFor(type) {
   const t = String(type ?? '');
+  if (t.startsWith('mission.')) return ['missions'];
   if (t.startsWith('agent.')) return ['agents', 'overview', 'offices'];
   if (t.startsWith('task.')) return ['tasks', 'agents', 'overview'];
   if (t.startsWith('approval.')) return ['approvals', 'agents', 'overview'];
@@ -37,6 +38,7 @@ export function initialState(mode = 'live') {
     tasks: [],
     approvals: [],
     meetings: [],
+    missions: [],
     usage: { agents: [] },
     world: emptyWorld(),
     cues: {},
@@ -114,6 +116,7 @@ export function createLiveStore(deps = {}) {
     approvals: () => api.approvals('pending'),
     meetings: () => api.meetings(),
     usage: () => api.usage(),
+    missions: () => (api.missions ? api.missions() : Promise.resolve([])),
   };
   let pending = new Set();
   let timer = null;
@@ -220,6 +223,8 @@ export function createLiveStore(deps = {}) {
     decide: (id, decision) => after(['approvals', 'agents', 'overview'])(api.decide(id, decision)),
     startMeeting: (body) => after(['meetings', 'agents'])(api.startMeeting(body)),
     setPlan: (plan) => after(['me', 'overview'])(api.setPlan(plan)),
+    createMission: (body) => after(['missions', 'tasks'])(api.createMission(body)),
+    cancelMission: (id) => after(['missions', 'tasks'])(api.cancelMission(id)),
     api,
   };
 }
@@ -282,6 +287,8 @@ export function createDemoStore(events, opts = {}) {
     decide: refuse,
     startMeeting: refuse,
     setPlan: refuse,
+    createMission: refuse,
+    cancelMission: refuse,
     api: null,
   };
 }

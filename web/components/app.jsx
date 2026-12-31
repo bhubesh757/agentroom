@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { AppCtx } from './context.js';
 import {
   ArrowUpRight, Bell, BookOpen, Brain, CalendarDays, ChevronDown, CircleDollarSign, CircleHelp, Command,
-  LayoutDashboard, ListTodo, MoreHorizontal, PanelLeftClose, Plug, RotateCw, Search, Settings2, Users, Workflow, Wrench,
+  LayoutDashboard, ListTodo, MoreHorizontal, PanelLeftClose, Plug, Rocket, RotateCw, Search, Settings2, Users, Workflow, Wrench,
 } from 'lucide-react';
 import { selectOverview, selectUiAgents, useStore } from '@/lib/store.js';
 import { FLOORS } from '@/lib/floors.js';
@@ -17,6 +17,7 @@ import { CommandCenter } from './views/command.jsx';
 import { VirtualOffice } from './views/office.jsx';
 import { Employees } from './views/employees.jsx';
 import { Tasks } from './views/tasks.jsx';
+import { Missions } from './views/missions.jsx';
 import { Meetings } from './views/meetings.jsx';
 import { Workflows } from './views/workflows.jsx';
 import { McpTools } from './views/tools.jsx';
@@ -33,6 +34,7 @@ export const VIEWS = [
   { id: 'office', name: 'Virtual office', icon: Command, group: 'WORKSPACE' },
   { id: 'employees', name: 'AI employees', icon: Users, group: 'WORKSPACE' },
   { id: 'tasks', name: 'Tasks', icon: ListTodo, group: 'WORKSPACE' },
+  { id: 'missions', name: 'Missions', icon: Rocket, group: 'WORKSPACE' },
   { id: 'meetings', name: 'Meetings', icon: CalendarDays, group: 'OPERATIONS' },
   { id: 'workflows', name: 'Workflows', icon: Workflow, group: 'OPERATIONS' },
   { id: 'tools', name: 'MCP tools', icon: Wrench, group: 'OPERATIONS' },
@@ -250,6 +252,7 @@ function ViewSwitch({ view }) {
     case 'command': return <CommandCenter />;
     case 'employees': return <Employees />;
     case 'tasks': return <Tasks />;
+    case 'missions': return <Missions />;
     case 'meetings': return <Meetings />;
     case 'workflows': return <Workflows />;
     case 'tools': return <McpTools />;
